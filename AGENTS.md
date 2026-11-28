@@ -4,6 +4,8 @@ You are an AI agent (or a future-me who forgot context). **Read
 `agents/rules.md` before you change anything:** how to work, what every fact
 needs, how to open a pull request. Agent material lives under `agents/`; the
 lab is `README.md`, `lab/inventory/`, `lab/systems/`, `apps/`, `iac/` and `ansible/`.
+Doing a task handed to you: also read `agents/rules/lessons.md`. Handing tasks to
+other agents or reviewing their work: `agents/skills/teach-the-repo-agent/` first.
 
 ## Danger rules (do not break)
 

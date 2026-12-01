@@ -33,7 +33,7 @@ Oracle Cloud): the cache answers on the LAN only.
 ## Steps
 
 1. **Pick the line.** In `apps/homeserver/artifact-keeper/remotes.txt` add
-   `key  format  cap  upstream`:
+   `key  format  cap  idle  upstream`:
    - `key`: short, lowercase, what clients will type (`quay`, `nodesource-apt`).
    - `format`: `docker` for any OCI registry, `debian` for any apt repository
      (Ubuntu's archives included), or the upstream project's name for another
@@ -45,14 +45,18 @@ Oracle Cloud): the cache answers on the LAN only.
      The caps may add up to more than the disk; no single cap may exceed the
      instance ceiling, `STORAGE_QUOTA_BYTES` in `compose.yaml` (README, "How it
      stays inside the disk").
+   - `idle`: days an entry nobody fetched stays (owner, 2026-12-01): 5 for an
+     upstream whose files are replaced every day or two and fetched once each
+     (tool releases), 20 for the rest.
 2. **Route the format if it is new.** `Caddyfile` passes each format's prefix
    to the backend and everything else to the web UI. A new format needs its prefix there (upstream's
    `docker/Caddyfile` lists them), then `ansible-playbook cache.yml` from
    `ansible/` — expect: the stack task reports changed.
 3. **Create it.** `apps/homeserver/artifact-keeper/cache-remotes.sh` — expect:
    `<key>: created (200)` and `<key>: cap <n> GB (200)`; every other line says
-   `exists`, and the last line says `cache-idle: updated, 30 days on <n>
-   repositories`, with `<n>` the number of lines in `remotes.txt`. It stops if a
+   `exists`, and the last lines say `cache-idle-<days>d: updated, <days> days on <n>
+   repositories`, one per idle-days value, the `<n>`s adding up to the number
+   of lines in `remotes.txt`. It stops if a
    cap is over the ceiling.
 4. **Fetch through it twice** from `cache-1`:
    - apt: an `apt-get update` and `apt-get download <package>` with a

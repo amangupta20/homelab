@@ -109,7 +109,7 @@ services:
       # The hard limit across all repositories, 80 GB on the 100 GB disk
       # (owner, 2026-11-16). At it, remotes still answer but store nothing new;
       # nothing is evicted by it. Per-repository caps (remotes.txt) evict, and
-      # cache-remotes.sh's idle rule drains (owner, 2026-11-17).
+      # cache-remotes.sh's idle rules drain (owner, 2026-11-17).
       STORAGE_QUOTA_BYTES: "80000000000"
       # A second listener serving only GET /metrics, without a login, kept for
       # the lab's central monitoring (NOTES.md, "Metrics"). Not published: only

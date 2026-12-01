@@ -364,7 +364,8 @@ would not have measured normal use.
   caps are generous (Docker Hub 50 GB) and add up to more, and a 30-day idle
   rule, keyed on last serve, drains what nobody fetches
   (`apps/homeserver/artifact-keeper/NOTES.md`, "How it stays inside the
-  disk").
+  disk"). **Changed by the owner on 2026-12-01:** 5 days for upstreams of
+  fast-moving tool releases (npm, GitHub releases, agy), 20 for the rest.
 - **Operating system.** Debian 13, like every home VM built from code
   (`agents/plans/home-overhaul.md`, "One operating system"; owner, 2026-11-16).
 - **How clients find it.** Decided by the owner on 2026-11-16: the cache

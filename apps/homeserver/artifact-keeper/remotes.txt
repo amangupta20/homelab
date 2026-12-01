@@ -3,24 +3,28 @@
 # (which points machines at them, plan step 4) read. Adding an upstream:
 # agents/skills/add-a-cache-remote/.
 #
-# Columns: key, format, cap in GB (10^9 bytes), upstream URL.
+# Columns: key, format, cap in GB (10^9 bytes), idle days, upstream URL.
 # Each cap evicts its own repository's least recently used entries. The caps are
 # generous and add up to more than the disk on purpose (owner, 2026-11-17): the
 # hard limit is the instance-wide ceiling, STORAGE_QUOTA_BYTES in compose.yaml
-# (80 GB on a 100 GB disk), and a 30-day idle rule, made by cache-remotes.sh,
-# drains entries nobody fetched in that time. No cap may exceed the ceiling.
+# (80 GB on a 100 GB disk). No cap may exceed the ceiling.
+# Idle days: an entry nobody fetched for that many days is deleted by an idle
+# rule cache-remotes.sh makes (owner, 2026-12-01). 5 for upstreams whose files
+# are replaced every day or two and fetched once each (agent CLIs on npm, GitHub
+# release archives, agy); 20 for the rest, so a VM rebuilt weeks later still
+# finds its packages and images.
 #
-# key            format  cap  upstream
-dockerhub        docker  50   https://registry-1.docker.io
-ghcr             docker  30   https://ghcr.io
-debian           debian  40   https://deb.debian.org/debian
-debian-security  debian  15   https://security.debian.org/debian-security
-docker-apt       debian  15   https://download.docker.com/linux/debian
-raspi            debian  15   https://archive.raspberrypi.com/debian
-tailscale-apt    debian  15   https://pkgs.tailscale.com/stable/debian
-npm              npm     30   https://registry.npmjs.org
-nodejs           generic 10   https://nodejs.org/dist
-github-releases  generic 30   https://github.com
-mise-apt         debian  15   https://mise.jdx.dev/deb
-antigravity      generic 10   https://storage.googleapis.com/antigravity-public
-pypi             pypi    30   https://pypi.org
+# key            format  cap  idle upstream
+dockerhub        docker  50   20   https://registry-1.docker.io
+ghcr             docker  30   20   https://ghcr.io
+debian           debian  40   20   https://deb.debian.org/debian
+debian-security  debian  15   20   https://security.debian.org/debian-security
+docker-apt       debian  15   20   https://download.docker.com/linux/debian
+raspi            debian  15   20   https://archive.raspberrypi.com/debian
+tailscale-apt    debian  15   20   https://pkgs.tailscale.com/stable/debian
+npm              npm     30   5    https://registry.npmjs.org
+nodejs           generic 10   20   https://nodejs.org/dist
+github-releases  generic 30   5    https://github.com
+mise-apt         debian  15   20   https://mise.jdx.dev/deb
+antigravity      generic 10   5    https://storage.googleapis.com/antigravity-public
+pypi             pypi    30   20   https://pypi.org

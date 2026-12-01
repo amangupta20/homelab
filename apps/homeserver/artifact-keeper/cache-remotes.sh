@@ -1,8 +1,9 @@
 #!/bin/sh
 # Create Artifact Keeper's pull-through (remote) repositories, cap each one, and
-# keep one idle rule assigned to all of them. Safe to run again: an existing
-# repository is left as it is and only its cap is set again; the rule is
-# created once and then updated in place. The repository settings live here, so a rebuilt cache-1 gets them
+# keep one idle rule per idle-days value assigned to the remotes that use it.
+# Safe to run again: an existing repository is left as it is and only its cap is
+# set again; each rule is created once and then updated in place, and an idle
+# rule no remote uses any more is deleted. The repository settings live here, so a rebuilt cache-1 gets them
 # back from the repo instead of a backup (agents/decisions/backup-tiers.md, rebuildable
 # state).
 #
@@ -14,21 +15,22 @@
 # cap evicts the least recently used entries of its own repository. The caps may
 # add up to more than the disk: the instance-wide ceiling (STORAGE_QUOTA_BYTES in
 # compose.yaml) is the hard limit, and at it the cache serves without storing.
-# The idle rule deletes entries not fetched for IDLE_DAYS days, so the cache
-# drains even when no single repository reaches its own cap.
+# The idle rules delete entries not fetched for each remote's idle days (the
+# fourth column), so the cache drains even when no repository reaches its cap.
 set -eu
 cd "$(dirname "$0")"
 
 base=${1:-http://10.22.33.137}
 GB=1000000000
-IDLE_DAYS=30
-POLICY=cache-idle
+POLICY=cache-idle   # each rule is named cache-idle-<days>d
 remotes=$(grep -vE '^\s*(#|$)' remotes.txt)
 
 ceiling=$(sed -n 's/^ *STORAGE_QUOTA_BYTES: *"\{0,1\}\([0-9]*\)"\{0,1\}.*/\1/p' compose.yaml)
 [ -n "$ceiling" ] || { echo "no STORAGE_QUOTA_BYTES in compose.yaml" >&2; exit 1; }
 over=$(echo "$remotes" | awk -v c="$ceiling" -v g="$GB" '$3 * g > c { print $1 }')
 [ -z "$over" ] || { echo "caps over the $((ceiling / GB)) GB ceiling: $over" >&2; exit 1; }
+bad=$(echo "$remotes" | awk '$4 !~ /^[1-9][0-9]*$/ { print $1 }')
+[ -z "$bad" ] || { echo "idle days missing or not a whole number: $bad" >&2; exit 1; }
 
 password=$(bao kv get -mount=kv -field=admin_password homelab/artifact-keeper)
 token=$(jq -nc --arg p "$password" '{username: "admin", password: $p}' |
@@ -50,7 +52,7 @@ api() {
   esac
 }
 
-echo "$remotes" | while read -r key format cap url; do
+echo "$remotes" | while read -r key format cap _idle url; do
   [ -n "$key" ] || continue
   code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
     "$base/api/v1/repositories/$key")
@@ -66,22 +68,37 @@ echo "$remotes" | while read -r key format cap url; do
   echo "$key: cap $cap GB ($r)"
 done
 
-# The idle rule: one no_downloads_days policy assigned to every remote above. It
-# goes by when an entry was last served, not when it was cached. A global
-# (applies_to_all) policy would not reach a remote's cache, so it is assigned
-# explicitly. It runs every 6 hours (the backend's default cadence).
-ids=$(echo "$remotes" | while read -r key _; do
-  curl -sf -H "Authorization: Bearer $token" "$base/api/v1/repositories/$key" | jq -r .id
-done | jq -Rsc 'split("\n") | map(select(length > 0))')
-rule=$(jq -nc --arg n "$POLICY" --argjson d "$IDLE_DAYS" --argjson ids "$ids" \
-  '{name: $n, policy_type: "no_downloads_days", config: {days: $d}, repository_ids: $ids,
-    description: "Cache entries not fetched for this many days (cache-remotes.sh)", enabled: true}')
-policy=$(curl -sf -H "Authorization: Bearer $token" "$base/api/v1/admin/lifecycle" |
-  jq -r --arg n "$POLICY" '.[] | select(.name == $n) | .id')
-if [ -z "$policy" ]; then
-  r=$(api POST admin/lifecycle -d "$rule")
-  echo "$POLICY: created, $IDLE_DAYS days on $(echo "$ids" | jq length) repositories ($r)"
-else
-  r=$(api PATCH "admin/lifecycle/$policy" -d "$(echo "$rule" | jq -c 'del(.policy_type)')")
-  echo "$POLICY: updated, $IDLE_DAYS days on $(echo "$ids" | jq length) repositories ($r)"
-fi
+# The idle rules: one no_downloads_days policy per idle-days value in
+# remotes.txt, assigned to the remotes with that value. A rule goes by when an
+# entry was last served, not when it was cached. A global (applies_to_all)
+# policy would not reach a remote's cache, so each is assigned explicitly. They
+# run every 6 hours (the backend's default cadence).
+policies=$(curl -sf -H "Authorization: Bearer $token" "$base/api/v1/admin/lifecycle")
+for days in $(echo "$remotes" | awk '{ print $4 }' | sort -un); do
+  name="$POLICY-${days}d"
+  ids=$(echo "$remotes" | awk -v d="$days" '$4 == d { print $1 }' | while read -r key; do
+    curl -sf -H "Authorization: Bearer $token" "$base/api/v1/repositories/$key" | jq -r .id
+  done | jq -Rsc 'split("\n") | map(select(length > 0))')
+  rule=$(jq -nc --arg n "$name" --argjson d "$days" --argjson ids "$ids" \
+    '{name: $n, policy_type: "no_downloads_days", config: {days: $d}, repository_ids: $ids,
+      description: "Cache entries not fetched for this many days (cache-remotes.sh)", enabled: true}')
+  policy=$(echo "$policies" | jq -r --arg n "$name" '.[] | select(.name == $n) | .id')
+  if [ -z "$policy" ]; then
+    r=$(api POST admin/lifecycle -d "$rule")
+    echo "$name: created, $days days on $(echo "$ids" | jq length) repositories ($r)"
+  else
+    r=$(api PATCH "admin/lifecycle/$policy" -d "$(echo "$rule" | jq -c 'del(.policy_type)')")
+    echo "$name: updated, $days days on $(echo "$ids" | jq length) repositories ($r)"
+  fi
+done
+
+# Delete idle rules no value in remotes.txt asks for any more, including the
+# single 30-day cache-idle rule this script made before 2026-12-01. Only after
+# the new rules exist, so the cache is never left without one.
+wanted=$(echo "$remotes" | awk -v p="$POLICY" '{ print p "-" $4 "d" }' | sort -u | jq -Rsc 'split("\n") | map(select(length > 0))')
+echo "$policies" | jq -r --arg p "$POLICY" --argjson w "$wanted" \
+  '.[] | select((.name == $p or (.name | startswith($p + "-"))) and (.name | IN($w[]) | not)) | "\(.id) \(.name)"' |
+while read -r id name; do
+  r=$(api DELETE "admin/lifecycle/$id")
+  echo "$name: deleted, no remote uses it ($r)"
+done

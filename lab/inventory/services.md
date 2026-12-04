@@ -32,6 +32,7 @@ document says, and the read-only recon pass has not filled it in yet.
 | Technitium (home DNS) | DNS resolver with ad and tracker blocking (HaGeZi Ultimate + TIF Medium), a cache, DNS over HTTPS upstreams and the `home` zone; web console at `dns.home.<zone>` behind Authentik, or on port 5380 from the home subnet (`apps/homeserver/technitium/`). Primary node of the DNS cluster; the router hands it out by DHCP and forwards to it. | oob-1 | running — verified: `dig` from the LAN, blocked and allowed names and a `home` name (`agents/journal/2026-11-23-technitium-oob-1.md`) |
 | Technitium (DNS fallback) | The DNS cluster's secondary node and fallback resolver, on the VPS's tailnet address only (`apps/vps/technitium/`); takes its settings and zones from the Pi; second DNS server for the LAN. | remote VPS | running — verified: blocked, allowed and `home` names over the tailnet, cluster sync, failover with the Pi stopped (`agents/journal/2026-11-23-deploy-technitium-vps.md`) |
 | Resolvr | Dashboard for the Technitium DNS cluster at `resolvr.home.<zone>`, behind Authentik with no login of its own (`apps/homeserver/traefik/NOTES.md`, "Resolvr"). | proxy-1 | running — verified: `curl` through the proxy, connected to the cluster (`agents/journal/2026-11-23-resolvr.md`) |
+| Egress proxy | Squid forward proxy on port 8888 so 9router on the VPS reaches its model providers from the home connection; replaces router9's WireGuard tunnel container (`apps/homeserver/egress-proxy/`). | proxy-1 | running — verified: `curl -x` on `proxy-1` leaves from the home address, and a CONNECT to port 22 is refused (`agents/journal/2026-12-04-9router-egress-via-home.md`) |
 | Orca server | Orca's server-only build (`orca serve`), so Orca workers start on agent-1 from the owner's Orca and keep running while his laptop sleeps. A systemd user service on port 6768, LAN and tailnet addresses only, each client paired with its own revocable token; a timer keeps it on Orca's latest release (`ansible/agent.yml`). | agent-1 | running — verified: `orca status --environment agent-1` from the owner's Orca (`agents/journal/2026-11-22-orca-server-agent-1.md`) |
 | agent-1 desktop | One TigerVNC display with Xfce for watching or taking over agents; starts when someone connects to port 5901 and stops after 30 idle minutes. TLS and a VNC password (OpenBao, `kv/homelab/agent-1-vnc`); LAN and tailnet only (`ansible/agent.yml`). | agent-1 | runs on demand — verified: a connection started it (`agents/journal/2026-11-22-agent-1-desktop-orca.md`) |
 | Tailscale | Private mesh VPN; the only admin path. | every admin-reachable machine | in docs, not verified |
@@ -82,7 +83,7 @@ checked either.
 | openwebui | open-webui (3/3), memory (0/2), githubmcp (0/1), oikb (0/1), office (0/0) | remote VPS | partly running |
 | paperclip | paperclip (2/2) | remote VPS | running |
 | pelican | pelican-dashboard (1/1) | remote VPS | running |
-| router9 | 9router (2/2) | remote VPS | running |
+| router9 | 9router (1/1), an AI gateway; its provider traffic leaves through the home egress proxy (`apps/homeserver/egress-proxy/`) | remote VPS | running — verified: 0.5.123, its connections go to the proxy only (`agents/journal/2026-12-04-9router-egress-via-home.md`) |
 | supa | supabase (13/13) | remote VPS | running |
 
 How each service is backed up: `lab/systems/backups.md`.

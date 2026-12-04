@@ -1,4 +1,5 @@
-# Traefik on proxy-1, the home reverse proxy (apps/homeserver/traefik/README.md).
+# Traefik and the egress proxy on proxy-1 (apps/homeserver/traefik/README.md,
+# apps/homeserver/egress-proxy/README.md).
 # Run from ansible/ after common.yml and xcpng.yml:
 #   ansible-playbook proxy.yml --check --diff      # read this first
 #   ansible-playbook proxy.yml
@@ -211,4 +212,48 @@
       when:
         - outpost_token.changed
         - not compose_up.changed | default(false)
+        - not ansible_check_mode
+
+# The forward proxy for 9router's outbound traffic (apps/homeserver/egress-proxy/).
+- name: Egress proxy on proxy-1
+  hosts: proxy-1
+  become: true
+  vars:
+    stack_src: "{{ playbook_dir }}/../apps/homeserver/egress-proxy"
+    stack_dir: /opt/egress-proxy
+  tasks:
+    - name: Stack folder
+      ansible.builtin.file:
+        path: "{{ stack_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Compose file and Squid configuration
+      ansible.builtin.copy:
+        src: "{{ stack_src }}/{{ item }}"
+        dest: "{{ stack_dir }}/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: [compose.yaml, squid.conf]
+      register: egress_files
+
+    - name: Start or update the stack
+      ansible.builtin.command:
+        cmd: docker compose up -d --remove-orphans
+        chdir: "{{ stack_dir }}"
+      register: egress_up
+      changed_when: egress_up.stderr is search('(Creat|Recreat|Start|Pull)(ed|ing)')
+      when: not ansible_check_mode
+
+    # Squid reads its configuration only at start.
+    - name: Restart Squid when its configuration changed
+      ansible.builtin.command:
+        cmd: docker compose restart squid
+        chdir: "{{ stack_dir }}"
+      when:
+        - egress_files.results[1].changed
+        - not egress_up.changed | default(false)
         - not ansible_check_mode

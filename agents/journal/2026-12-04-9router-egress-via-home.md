@@ -23,6 +23,10 @@
 
 ## Still open
 
-- A real Hindsight fallback from Jev to Clef is not exercised; only the reply shape is.
+- A Hindsight fallback from Jev to Clef was not exercised today; the owner saw it work before, and Clef's reply is unchanged.
 - router9's compose reads `${ROUTER_DOMAIN}` for `BASE_URL`, but its environment defines `ROUTER_HOST`, so `BASE_URL` is likely blank. Not changed.
-- The volume tarball and database copy stay until the owner is happy with 0.5.123. router9 is still defined only in Dokploy, not under `apps/vps/`.
+- router9 is still defined only in Dokploy, not under `apps/vps/`.
+
+## Follow-up (2026-12-04)
+
+The owner is happy with 0.5.123; the volume tarball and the database copy were deleted.

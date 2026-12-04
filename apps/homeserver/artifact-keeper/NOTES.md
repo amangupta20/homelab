@@ -10,7 +10,7 @@ The sources, reasons, tests and gotchas behind `README.md`.
 | `Caddyfile` | plain HTTP on port 80: the API, the registry (`/v2`), the Debian, npm, PyPI and generic formats go to the backend, the rest to the web UI |
 | `init-pg-ssl.sh` | upstream's script that turns on TLS in PostgreSQL at first start, unchanged |
 | `remotes.txt` | the one list of remote repositories and their caps, read by `cache-remotes.sh` and, later, the client playbook; add one with `agents/skills/add-a-cache-remote/` |
-| `cache-remotes.sh` | creates the repositories in `remotes.txt` on cache-1, sets their caps and keeps the 30-day idle rule assigned to all of them; refuses a cap over the instance ceiling; safe to run again |
+| `cache-remotes.sh` | creates the repositories in `remotes.txt` on cache-1, sets their caps and keeps an idle rule per idle-days value assigned to the remotes that use it; refuses a cap over the instance ceiling; safe to run again |
 
 Deployed by `ansible/cache.yml`, which also writes the secret files from OpenBao
 (`kv/homelab/artifact-keeper`: `db_password`, `jwt_secret`, `admin_password`,
@@ -60,12 +60,23 @@ cap that evicts across repositories or a group of them (its source at
 - **An 80 GB ceiling across everything** (`STORAGE_QUOTA_BYTES` in
   `compose.yaml`, on a 100 GB disk). It evicts nothing: at it, remotes still
   answer but store nothing new. The caps add up to more than it.
-- **An idle rule:** a lifecycle policy, `cache-idle`, deletes entries not
-  served for 30 days. It goes by each entry's last serve, not by when it was
-  cached, so a file fetched yesterday stays. It runs every 6 hours and must be
+- **Idle rules:** lifecycle policies, `cache-idle-<days>d`, delete entries not
+  served for each remote's idle days (`remotes.txt`, fourth column): 5 days for
+  npm, `github-releases` and `antigravity`, 20 for the rest (owner,
+  2026-12-01). A rule goes by each entry's last serve, not by when it was
+  cached, so a file fetched yesterday stays. They run every 6 hours and must be
   assigned to each remote by name (a global policy does not reach a remote's
   cache); `cache-remotes.sh` does both. A dry run on 2026-11-17 matched
   nothing, as expected for a two-day-old cache.
+
+  Why two values: on 2026-12-01 the cache held 8.9 GB (`du` on cache-1), most of
+  it agent command-line tools that ship a 70–180 MB build every day or two and
+  are fetched once per build: Claude Code, opencode, Codex and pi on npm (4.9 GB
+  with npm's metadata), Orca on `github-releases` (14 versions, 1 GB), agy (7
+  versions, 690 MB). Under the old single 30-day rule (2026-11-17) each build
+  sat a month after its only fetch. Deduplication cannot help: every release is
+  a different compressed file. Apt and image remotes grow slowly, and a VM
+  rebuilt weeks later should still find its packages, so they keep 20 days.
 
 If the ceiling is ever hit with every repository under its cap, the cache
 passes downloads through without storing until the idle rule frees space.

@@ -91,6 +91,9 @@ plan: `agents/plans/offsite-backups.md`). OpenBao has both tiers in place.
 - [x] Shared Postgres, one database (Tier 2 Backblaze B2 offsite): `blinko` restored and copied into a new database, on `pigsty-1`
   and then on the workstation with only OpenBao and the repo, and compared (`agents/journal/2026-11-07-restore-test-blinko-copy.md`).
   The app did not run on the copy.
+  **Since then:** no backup ran for 12 days because `pigsty-1` had no DNS
+  (`agents/journal/2026-12-05-pigsty-backups-failed-dns.md`). The full backup taken after the fix restored on
+  agent-1, and every table's row count matched live (`agents/journal/2026-12-05-restore-test-pigsty-b2.md`).
 - [x] OpenBao (Tier 2 Backblaze B2 offsite): Raft snapshot restore from Backblaze B2 into
   a fresh throwaway instance on the workstation (`agents/journal/2026-10-31-restore-test-openbao-b2.md`).
 

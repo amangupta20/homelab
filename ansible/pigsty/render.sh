@@ -2,6 +2,8 @@
 # Writes ~/pigsty/pigsty.yml on the node from pigsty.yml.template and OpenBao, and
 # applies patch-node.sh, for what Pigsty has no setting for.
 # Prints no secret. Needs a token that can read kv/general/pigsty and kv/general/ntfy.
+# Alertmanager sends every alert to ntfy and by email (Resend's SMTP, fields alert_* in
+# kv/general/pigsty).
 #
 #   ./render.sh --check   compare with what is on the node; changes nothing
 #   ./render.sh           write it. Applying it is a separate Pigsty playbook run.
@@ -56,6 +58,30 @@ block = (\"    # ntfy begin\\n    webhook_configs:\\n      - url: \" + repr(url)
          \"        http_config:\\n          authorization:\\n            type: Bearer\\n\"
          \"            credentials: \" + repr(token) + \"\\n    # ntfy end\\n\")
 k = \"  - name: \" + repr(\"default\") + \"\\n\"
+assert t.count(k) == 1
+open(p, \"w\").write(t.replace(k, k + block))"'
+# A second receiver path, email through Resend's SMTP server, so an alert still has a way
+# out when ntfy cannot be reached. Both need DNS on the node, so this is not the check
+# from outside (lab/systems/backups.md). Values travel as JSON on stdin, never as arguments.
+bao kv get -mount=kv -format=json general/pigsty | python3 -c '
+import json, sys
+d = json.load(sys.stdin)["data"]["data"]
+print(json.dumps({k: d[k] for k in ("alert_smtp_password", "alert_email_from", "alert_email_to")}))' \
+  | remote 'python3 -c "
+import json, os, re, sys
+e = json.load(sys.stdin)
+p = os.path.expanduser(\"~/pigsty/roles/infra/templates/prometheus/alertmanager.yml\")
+t = re.sub(r\"    # email begin.*?    # email end\\n\", \"\", open(p).read(), flags=re.S)
+block = (\"    # email begin\\n    email_configs:\\n\"
+         \"      - to: \" + json.dumps(e[\"alert_email_to\"]) + \"\\n\"
+         \"        from: \" + json.dumps(e[\"alert_email_from\"]) + \"\\n\"
+         \"        smarthost: smtp.resend.com:587\\n\"
+         \"        auth_username: resend\\n\"
+         \"        auth_password: \" + json.dumps(e[\"alert_smtp_password\"]) + \"\\n\"
+         \"        require_tls: true\\n\"
+         \"        send_resolved: true\\n\"
+         \"    # email end\\n\")
+k = \"    # ntfy end\\n\"
 assert t.count(k) == 1
 open(p, \"w\").write(t.replace(k, k + block))"'
 echo "pigsty.yml written"

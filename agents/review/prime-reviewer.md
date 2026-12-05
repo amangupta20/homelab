@@ -57,7 +57,8 @@ merge is unchecked.
 
 `.github/workflows/prime-review.yml`. The job's first step stops every pull
 request and comment that is not the owner's: the job holds a model key and a
-token that can push.
+token that can push. Since 2026-12-05 a GitHub Actions policy also stops anyone else's
+event before the job starts; the first step is the second layer.
 
 | Event | What it does | Comments |
 |---|---|---|
@@ -67,7 +68,7 @@ token that can push.
 | the owner comments `/prime` or `/prime review [focus]` | a new full review, job named `prime` (not a check) | always |
 | the owner comments `/prime resolve [notes]` | merges the base branch's current tip into the pull request, resolves the conflicts and pushes the merge; the push is then re-reviewed | a reply listing each conflicted file and how it was resolved |
 | the owner comments `/prime <anything else>`, in the conversation or on a line | follows the instruction in the same session, for example "do it" on a level 3 | a reply |
-| a pull request someone else opened | `ai review` fails with "not reviewed"; the owner reviews it by hand | none |
+| a pull request someone else opened | no job starts: the repository Actions policy lets only the owner and the reviewer's App trigger the workflow (`agents/rules/pull-request-gate.md`, addendum 2026-12-05), so no `ai review` check appears; the owner reviews it by hand | none |
 
 `ai review` fails on a blocker under `agents/review/review.md` sections 1 or 5, or
 when the reviewer produced no result. A 👀 reaction on a `/prime` comment

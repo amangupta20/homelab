@@ -1,0 +1,30 @@
+# A forward HTTP proxy on proxy-1, so 9router on the VPS sends its model
+# providers' traffic out through the home connection instead of the VPS's own
+# address (README.md here). Deployed by ansible/proxy.yml next to Traefik.
+name: egress-proxy
+
+services:
+  squid:
+    # Canonical's Squid image, 7.2 on Ubuntu 26.04, stable channel, pinned by
+    # digest (Docker Hub, read 2026-12-04). Pulled through the LAN cache's
+    # Docker Hub mirror.
+    image: docker.io/ubuntu/squid:7.2-26.04_stable@sha256:51e524f1b8c72b5ce15c288ba0b1618771cee09dc1a317b0dd7d81dc4f441312
+    restart: unless-stopped
+    ports:
+      # On the LAN address only; the VPS reaches it over the tailnet's route to
+      # the home subnet, which the tailnet policy limits to this port.
+      - "10.22.33.138:8888:8888"
+    volumes:
+      - ./squid.conf:/etc/squid/squid.conf:ro
+    tmpfs:
+      # Squid's pid file: on disk, a pid file left by a hard kill (a power cut)
+      # makes every later start fail with "Squid is already running". Writable
+      # by anyone, as the image runs Squid as a non-root user.
+      - /run:mode=1777
+    healthcheck:
+      # The image names its binary squid-gnutls.
+      test: ["CMD", "/usr/sbin/squid-gnutls", "-k", "check"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

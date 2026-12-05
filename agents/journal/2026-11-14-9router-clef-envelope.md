@@ -71,3 +71,11 @@ patch.
   reason: 9router sends Cloudflare the full id `@cf/cloudflare/clef`, and
   Cloudflare accepts only `clef` or `clef-flash` (error 5006). The built-in
   Clef Flash entry maps its id; custom entries do not. Not changed.
+
+## Follow-up (2026-12-04)
+
+Upstream merged the fix into master by hand on 2026-11-20 and released it in
+0.5.123; the VPS runs that now and the hand patch is gone
+(`2026-12-04-9router-egress-via-home.md`). Correction: the container patched
+here was 0.5.116 (its `package.json` and image digest), not 0.5.119, which was
+only the newest release on npm that day.

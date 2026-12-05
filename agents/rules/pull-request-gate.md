@@ -48,6 +48,33 @@ check, and the owner's merge remains the real review. Last-push approval was
 turned off because the App may push the last commit. How it works, and what is
 untested: `agents/review/prime-reviewer.md`.
 
+## Addendum 2026-12-05: an Actions policy lets the review start, for the owner only
+
+Since 2026-12-02 GitHub blocks the `pull_request_target` event on public
+repositories unless an Actions policy allows it. Prime did not run on pull request #162:
+both runs ended in `startup_failure` with no job, and the run page said
+"GitHub restricts `pull_request_target` on public repositories by default"
+(seen 2026-12-05). The repository policy "allow prime review
+(pull_request_target)" (Settings → Actions → Policies) now allows it, read
+back through `GET /repos/{owner}/{repo}/actions/policies` on 2026-12-05:
+
+- it covers only `.github/workflows/prime-review.yml`;
+- it allows the events `pull_request_target`, `issue_comment` and
+  `pull_request_review_comment`;
+- only the owner and the Prime reviewer's App may trigger it. The App has to be
+  allowed, or the commits it pushes would never get their `ai review`.
+
+This changes the 2026-11-02 addendum: a pull request or a comment from anyone
+else now does not start the job at all, so no runner, secret or model call is
+used. Such a pull request shows no `ai review` instead of a failing one, and still
+merges only through the owner. The action's own owner check stays as the
+second layer. The policy lives on GitHub, not in this repo: if `prime review`
+ends in `startup_failure` with no job again, check that the policy still
+exists first. **UNTESTED:** that the App entry matches the bot's pushes (it is
+listed both as the bot account and as the App, because the API documentation
+does not say which one matches), and that another account's pull request is
+blocked. The owner's own run passed on 2026-12-05.
+
 ## Cost / what this rules out
 
 - The AI review costs a model call per push to a pull request, and it is

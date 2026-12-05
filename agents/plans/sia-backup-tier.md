@@ -30,6 +30,19 @@ databases from Garage and B2, following the restore order below.
   v0.6.4): redundancy 1.5×–4×, and at least 99.99% chance of rebuilding a slab when each host is up with probability
   0.75. 10 + 15 passes (computed with that formula; s3d itself not run yet). If too few hosts meet the price limits,
   8 + 13 (2.62×, 21 hosts) is the fallback.
+- **Our own build of indexd, with one constant changed.** indexd funds every contract as if the host will take 256
+  GiB more (`minContractGrowthRate` in `contracts/form.go`, v0.6.4), and Sia's 4% contract tax is paid on that
+  reservation and on the host's collateral for it, though each host holds about 10 GB of ours at 100 GB. Changed to
+  4 GiB (owner, 2026-12-05); renterd, Sia's other renter, uses 32 GiB. Contracts still grow: indexd tops a contract up
+  with the same host when it fills, with room for as much again. Modelled with indexd's formulas on the Siascan market
+  of 2026-12-05 (hosts at most $0.50/TB a month), 100 GB for a year costs about $10.80 stock and about $2 with 4 GiB,
+  nearly all of the difference tax. **UNTESTED:** values this small are outside what Sia runs; the restore drill and the
+  first contracts' real costs check it. s3d is used as released; the shard check is not changed.
+- **30 contracts** (indexd's `WantedContracts`, default 50): 25 hosts take each slab, 5 are spares. Tax grows with the
+  contract count.
+- **Period 12 weeks, renew window 2 weeks** (defaults 6 and 2): a renewal about every 10 weeks instead of every 4, about
+  20% less tax a year in the model. Longer barely helps. The renew window is the margin for indexd being down: a
+  contract not renewed within it expires, and its pieces must be repaired from the other hosts.
 - **Upload buffer 15–20 GiB** (s3d's `diskUsageLimit`; its default is 10 GiB, `s3d/cmd/s3d/main.go`).
 - **Price limits pinned in US dollars**, so a change in Siacoin's price cannot raise what we pay. Values not chosen yet.
 - **indexd's admin API stays on localhost** (its default, `127.0.0.1:9980`). Its app API (`:9982`) and s3d's S3 API listen
@@ -43,14 +56,17 @@ databases from Garage and B2, following the restore order below.
 2. **Secrets in OpenBao:** indexd's recovery phrase, s3d's own recovery phrase (each s3d needs its own) and the
    restic passwords. The phrase is not a backup of indexd's database (Sia's docs, as read in the research). —
    gate: both phrases also on paper with the owner.
-3. **Install indexd and s3d** from their releases, configs rendered from a template plus OpenBao like `pigsty.yml`
+3. **Build indexd** with a script kept in this repo: check out a release tag, change the constant, stop if the line is
+   not found as expected, run its tests, build for ARM64. An upgrade is the same script on a newer tag. Ask upstream to
+   make the value a setting; once it is, drop the build. — gate: the build's tests pass.
+4. **Install indexd and s3d** (s3d from its release), configs rendered from a template plus OpenBao like `pigsty.yml`
    (the configs hold the phrases), systemd units, the ports above. — gate: `s3d status` reports indexd connected.
-4. **Fund and form contracts:** a small amount of Siacoin, price limits set, contracts formed. — gate: at least 25
-   usable hosts with contracts.
-5. **Targeted backup of the Sia state** (below), with a tailnet rule letting `pigsty-1` reach Garage. — gate: one run
+5. **Fund and form contracts:** Siacoin in indexd's wallet, price limits set, the contract settings above. — gate: at least 25
+   usable hosts with contracts, and their real cost compared with the model. An alert when the wallet runs low.
+6. **Targeted backup of the Sia state** (below). `pigsty-1` reaches Garage's S3 port and has its own bucket and key. — gate: one run
    lands in both Garage and B2.
-6. **First data:** one restic repository on s3d, a small chosen set. — gate: the restore drill below passes.
-7. **Monitoring:** each job checks in to an Uptime Kuma push monitor (owner sets it up, outside `pigsty-1`); s3d's
+7. **First data:** one restic repository on s3d, a small chosen set. — gate: the restore drill below passes.
+8. **Monitoring:** each job checks in to an Uptime Kuma push monitor (owner sets it up, outside `pigsty-1`); s3d's
    Prometheus metrics into Pigsty's. — gate: a missed check-in alerts the owner.
 
 ## Targeted backup of indexd and s3d

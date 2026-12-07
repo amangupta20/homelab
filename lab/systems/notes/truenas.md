@@ -34,3 +34,10 @@ files the restore wrote. The pool is `ONLINE` and healthy, and `xvdc1` now
 shows 0 read, write and checksum errors. Still to do at the next shutdown:
 reseat or replace the WD's SATA cable and run a memory test on the host, since
 the cause was never found.
+
+## SMART readings
+
+- 2026-11-15, by the owner on the XCP-ng host: the values in `lab/systems/truenas.md`.
+- 2026-12-07, over SSH when `smartd` was set up (`agents/journal/2026-12-07-smartd-xcp-host.md`): both PASSED.
+  `Main` (`sdc`) 18,849 hours, 0 reallocated, pending, uncorrectable and CRC. `imp` (`sdd`)
+  31,819 hours, 0 reallocated, pending and uncorrectable, still 4 CRC errors (no new ones).

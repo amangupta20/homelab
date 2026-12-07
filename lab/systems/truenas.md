@@ -35,8 +35,12 @@ Read on 2026-11-14 through the TrueNAS API (`system/info`, `disk`, `pool`,
   no model or serial number, so TrueNAS cannot read their SMART health: that
   has to be read on the XCP-ng host. The scheduled SMART test cron job in
   TrueNAS therefore checks nothing real.
+  `smartd` on the XCP-ng host watches them instead, with self-tests and
+  alerts (`lab/systems/xcp-ng.md`, "Disk health").
 - **The physical disks** (`smartctl -a` and `/dev/disk/by-id` on the XCP-ng
-  host, run by the owner 2026-11-15):
+  host, run by the owner; read again over SSH when `smartd` was set up, both
+  still PASSED with no new errors: `lab/systems/notes/truenas.md`, "SMART
+  readings"):
 
   | Pool | Host device | Model | Power-on hours | SMART notes |
   |---|---|---|---|---|

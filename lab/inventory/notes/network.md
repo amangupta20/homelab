@@ -12,3 +12,4 @@ linked journal entries hold the detail.
   the read-only recon of 2026-11-14.
 - cache-1 (`.137`): 2026-11-16. proxy-1 (`.138`): 2026-11-18. agent-1
   (`.139`): 2026-11-22. All in the linked journal entries.
+- The XCP-ng host (`.244`): 2026-12-07, over SSH (`agents/journal/2026-12-07-smartd-xcp-host.md`).

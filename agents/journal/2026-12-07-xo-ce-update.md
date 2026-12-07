@@ -23,3 +23,8 @@ Xen Orchestra snapshot `xo-ce before update 2026-12-07 (agent)`, taken beforehan
 
 - Root disk is 85% full (`4.5G` free on `/` per `df -h /`): four builds remain under `/opt/xo/xo-builds/` due to the `xo-proxy` symlink, and `/usr/local/share/.cache/yarn` holds `7.4G` (`du -sh`).
 - Snapshot `xo-ce before update 2026-12-07 (agent)` (and `2026-11-16`, still listed) to be removed through the Xen Orchestra web UI once no longer needed.
+
+## Follow-up (2026-12-07)
+
+yarn's cache on `xo-ce` cleared at the owner's request (`yarn cache clean` as root): `/` went from 85% to 58% used
+(12 GB free); `xo-server` stayed active and the REST API answered 200 afterwards.

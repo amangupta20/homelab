@@ -349,7 +349,7 @@ only public apps wait for C, and only apps with a Postgres database wait for D.
    **Set up 2026-12-07** (`agents/journal/2026-12-07-smartd-xcp-host.md`): `smartd` watches
    all five of the host's disks with weekly short and monthly long self-tests; every warning
    goes to ntfy, and critical errors also by email, once per problem (owner: no inbox
-   flooding). Readings recorded; the test alert was sent, its arrival not yet confirmed.
+   flooding). Readings recorded; the test alerts reached the owner on ntfy and by email.
 
 ### B. Before the first internal app moves
 

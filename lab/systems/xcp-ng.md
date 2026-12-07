@@ -93,3 +93,33 @@ notes page). A CMOS clear turns both back; set them again after one.
 | Core Performance Boost | M.I.T. → Advanced Frequency Settings → Advanced CPU Core Settings | Disabled | Auto |
 
 The two menu locations are from memory, unverified.
+
+## Disk health
+
+`smartd` on the host watches every disk it sees: the two hard
+disks passed through to TrueNAS, which cannot read their SMART data itself
+(`lab/systems/truenas.md`), the two SATA SSDs and the NVMe drive (`smartd`'s
+start-up log: "Monitoring 4 ATA/SATA, 0 SCSI/SAS and 1 NVMe devices"). Config,
+alert script and the deploy script that installs them: `ansible/xcp-ng-host/`.
+Change them there and run `./deploy.sh`, never on the host; a reinstall or ISO
+upgrade of XCP-ng replaces them, so run it again after one.
+
+- **Checks:** health, attributes, error and self-test logs, pending and
+  uncorrectable sectors, every 30 minutes (`smartd`'s default). A short
+  self-test every Sunday at 02:00 and a long one on the 1st of each month at
+  03:00, host time.
+- **Alerts:** every warning goes to ntfy. Critical ones also go by email,
+  through Resend with Pigsty's alert sender, once per problem: failed health,
+  a failed self-test, pending or uncorrectable sectors, a disk that cannot be
+  opened or read, a worn-out attribute. Repeats of the same problem reach ntfy
+  only, after 1, 2, 4, 8 … days. Temperature alerts at 55 °C (ntfy); 45 °C is
+  only logged.
+- **Logs:** `smartd` writes to `/var/log/daemon.log` on the host, not the
+  journal; failed alert deliveries are logged with the tag `smartd-alert`.
+- **Tested** with `./deploy.sh --test`, which runs the alert path through
+  `smartd`'s own test mode. The SSD in `/dev/sda` runs warm, 49 °C at the
+  first start-up. Both: `agents/journal/2026-12-07-smartd-xcp-host.md`.
+
+Access: root over SSH with the homelab VM key (`kv/general/vm-ssh`), the
+breakglass key and the workstation key, all three in `ansible/files/` or
+OpenBao.

@@ -85,6 +85,13 @@ Pigsty playbook for that part. Changing a password means updating OpenBao, rende
 running the playbook; that was done once, for HAProxy's, with
 `./node.yml -l all -t haproxy_config,haproxy_reload`.
 
+## The XCP-ng host
+
+`xcp-ng-host/deploy.sh` installs `smartd`'s config and alert script on the hypervisor itself
+(`lab/systems/xcp-ng.md`, "Disk health"). A script, not a playbook: the host's Python is 3.6,
+older than ansible-core supports. `--check` says which files differ, `--test` sends one test
+alert. Ran once, for the setup (`agents/journal/2026-12-07-smartd-xcp-host.md`).
+
 ## Rules
 
 - The inventory names tailnet machines by short name only, so the tailnet's name and

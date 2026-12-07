@@ -132,6 +132,15 @@ layers that exist on both Docker Hub and ghcr.io.
 - **A host's own apt proxy hides the cache.** `xo-ce` had the old apt-cacher-ng (`apt-cache`, port 3142) set as apt's HTTP proxy in `/etc/apt/apt.conf.d/proxy`; an
   apt proxy takes every request, cache-1's included, so pointing that VM's sources at cache-1 changed nothing
   on its own. `ansible/cache-client.yml` comments such a line out before writing the sources (2026-12-07).
+- **An apt mirror list without priorities is a pool, not a preference list** (2026-12-07).
+  `apt-transport-mirror(1)` picks between the mirrors in a list "to help both with distributing the load over the
+  available mirrors and ensuring that clients can acquire data even if some configured mirrors are not available",
+  so a list holding cache-1 and Debian served roughly a third of every update's indices from Debian —
+  `proxy-1`'s updates showed it too (backports `.diff/Index`, the security `Packages`), while on `xo-ce` it looked
+  like a fallback that never stopped happening. The `priority` metadata fixes that: cache-1 at `priority:1`,
+  Debian's own at `priority:2`, and only cache-1 is contacted while it answers (17 requests in a full
+  `apt-get update` on `xo-ce`, all to `10.22.33.137`; with cache-1's address dead, apt falls back to Debian).
+  `ansible/cache-client.yml` writes both lists that way now, and all three clients read them.
 - **The backend is `main`, pinned by digest**, until a release carries the
   per-remote cap (plan, "Which image").
 - **A format not in the `Caddyfile`** reaches the web UI and gets an HTML 404.
@@ -149,4 +158,4 @@ layers that exist on both Docker Hub and ghcr.io.
 When the facts in `README.md` were true from, or were checked.
 
 - Running since 2026-11-16.
-- Clients: `oob-1` through `ansible/oob.yml` from 2026-11-17; `proxy-1` (apt and the Docker Hub mirror) and the rest of `lan_cache_clients` through `ansible/cache-client.yml` from 2026-11-18; `xo-ce` from 2026-12-07 (Debian's, NodeSource's and yarn's apt repositories, 14 MB of Debian `Sources` indices included; it has no Docker).
+- Clients: `oob-1` through `ansible/oob.yml` from 2026-11-17; `proxy-1` (apt and the Docker Hub mirror) and the rest of `lan_cache_clients` through `ansible/cache-client.yml` from 2026-11-18; `xo-ce` from 2026-12-07 (Debian's, NodeSource's and yarn's apt repositories, 14 MB of Debian `Sources` indices included; it has no Docker); the `priority` metadata in the mirror lists from 2026-12-07, when all three clients were rerun with it.

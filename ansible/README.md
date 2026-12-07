@@ -30,13 +30,16 @@ When each playbook first ran, and what showed it worked: `NOTES.md`.
 - `cache-client.yml` — group `lan_cache_clients`: apt's Debian mirrors and Docker's
   registry mirror pointed at cache-1, with Debian's own mirror and Docker Hub as the
   fallback when it is down; `lan_cache: ""` switches a host back to the internet.
-  It writes whichever apt source form the host has: the deb822 `debian.sources` and its
-  mirror lists on the VMs built from code, or the one-line `/etc/apt/sources.list` an
-  older image left, which `xo-ce` still has. A host's own apt repositories besides
-  Debian's are pointed at the cache from its `lan_cache_vendor_apt` host var
-  (`xo-ce`'s NodeSource and yarn lists). An `Acquire::http` proxy in `apt.conf.d` is
-  commented out first, because it would send cache-1's own requests past it; on `xo-ce`
-  the old apt-cacher-ng on `apt-cache` was set that way and hid the cache completely.
+  Both apt source forms read one pair of files: the deb822 `debian.sources` on the VMs
+  built from code, and the one-line `/etc/apt/sources.list` an older image left, which
+  `xo-ce` still has, use the `mirror+file:` lists in `/etc/apt/mirrors/`. Those lists
+  mark cache-1 `priority:1` and Debian's own mirror `priority:2`, because a mirror list
+  without priorities is a pool apt spreads downloads over — Debian would serve a share
+  of every update. A host's apt repositories besides Debian's are pointed at the cache
+  from its `lan_cache_vendor_apt` host var (`xo-ce`'s NodeSource and yarn lists).
+  An `Acquire::http` proxy in `apt.conf.d` is commented out first, because it would
+  send cache-1's own requests past it; on `xo-ce` the old apt-cacher-ng on `apt-cache`
+  was set that way and hid the cache completely.
 - `proxy.yml` — `proxy-1` only: Docker from Debian, then Traefik from
   `apps/homeserver/traefik/` with the Cloudflare token and the zone from OpenBao
   (`kv/general/cloudflare`; `agents/journal/2026-11-18-build-proxy-1-traefik.md`).

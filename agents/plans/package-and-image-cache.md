@@ -309,23 +309,29 @@ would not have measured normal use.
    **Mostly done 2026-11-18:** `ansible/cache-client.yml` (a playbook, not a
    role), on every host in the inventory's `lan_cache_clients` group, which a
    commit check makes every home VM join or be exempted from
-   (`ansible/README.md`, "Adding a host"). It lists cache-1 first and Debian's
-   own mirror second, so apt falls back by itself, and Docker falls back to
-   Docker Hub. On `proxy-1`, `lan_cache=""` switched it to upstream (apt
+   (`ansible/README.md`, "Adding a host"). Its mirror lists hold cache-1 and
+   Debian's own mirror, with `priority` metadata so cache-1 is the only one
+   contacted while it answers, and Docker falls back to Docker Hub. On
+   `proxy-1`, `lan_cache=""` switched it to upstream (apt
    fetched nothing from cache-1) and a rerun switched it back (apt lists and a
    `docker pull` through cache-1). Not done: the workstation and laptops, and
    the apt cache row, which waits for `.254`.
    **`xo-ce` added 2026-12-07:** the owner stopped planning to replace it, so
    the exemption it had went. It is in `lan_cache_clients`; the playbook now also
-   writes the one-line `/etc/apt/sources.list` it has, points its NodeSource and
-   yarn lists at the cache (two new remotes), and comments out the apt-cacher-ng
-   proxy that had been sending all its apt traffic to `.254`. Verified: apt fetched
-   the three Debian suites and both vendor repositories from cache-1, a package
-   downloaded twice (3.8 MB/s then 16 MB/s), `lan_cache=""` and a rerun put it
-   back and forth, and a second run changed nothing
-   (`agents/journal/2026-12-07-xo-ce-lan-cache.md`). Not done for it: Xen
-   Orchestra's own updater still clones `github.com` and fetches npm packages
-   itself, which is not apt.
+   writes the one-line `/etc/apt/sources.list` it has, through the same
+   `mirror+file:` lists the deb822 file reads, points its NodeSource and yarn
+   lists at the cache (two new remotes), and comments out the apt-cacher-ng
+   proxy that had been sending all its apt traffic to `.254`. Verified: a full
+   `apt-get update` made 17 requests, all to cache-1, and reached Debian only
+   when the cache's address was dead; a package downloaded twice went 3.8 MB/s
+   then 16 MB/s; `lan_cache=""` and a rerun put it back and forth; and
+   `--check --diff` changed nothing on `xo-ce`, `proxy-1` or `agent-1`
+   (`agents/journal/2026-12-07-xo-ce-lan-cache.md`). Found on the way, and fixed
+   for every client: a mirror list without priorities is a pool apt spreads
+   downloads over, so Debian was serving part of each update
+   (`apps/homeserver/artifact-keeper/NOTES.md`, "Quirks"). Not done for `xo-ce`:
+   Xen Orchestra's own updater still clones `github.com` and fetches npm
+   packages itself, which is not apt.
 5. **The month's trial, measured.** At least a month of normal use after step
    3: hit rate, bytes served from disk against bytes fetched upstream, `df`
    on the volume against the cap, idle memory, and every manual clean-up.

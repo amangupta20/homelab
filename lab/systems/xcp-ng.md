@@ -123,3 +123,13 @@ upgrade of XCP-ng replaces them, so run it again after one.
 Access: root over SSH with the homelab VM key (`kv/general/vm-ssh`), the
 breakglass key and the workstation key, all three in `ansible/files/` or
 OpenBao.
+
+## Reading Xen Orchestra from a script
+
+XO's REST API is at `https://<xo-ce>/rest/v0/` and takes the token from OpenBao
+(`kv/homelab/xo`) as the **`authenticationToken` cookie**, not as an
+`Authorization: Bearer` header: sent as a header it answers 401 `invalid
+credentials`. `iac/templates/debian-13.sh` is the working example, and how `xo-ce`'s VM list
+was read for this page's cache work (`curl -sk -b
+"authenticationToken=$token" "$url/rest/v0/vms?fields=name_label"` → 12 VMs
+and their names). `?fields=` is needed for anything but the list of links.

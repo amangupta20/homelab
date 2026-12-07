@@ -9,7 +9,7 @@ tags:
 
 # Home overhaul
 
-**Status:** in progress — A1 done 2026-11-14 (`lab/systems/oob.md`); A2, the read-only
+**Status:** in progress — A1 done 2026-11-14; A6 set up 2026-12-07 (`lab/systems/oob.md`); A2, the read-only
 recon, done 2026-11-14 (facts in `lab/inventory/` and `lab/systems/truenas.md`); A3 done
 2026-11-15, after a rerun of a replication that failed on a checksum error in `imp`
 (checked 2026-11-16); B4a phase 1, the home proxy, done 2026-11-18
@@ -336,6 +336,8 @@ only public apps wait for C, and only apps with a Postgres database wait for D.
 5. **Failures are seen:** TrueNAS alerts and backup jobs post to ntfy; a fresh Uptime
    Kuma on the VPS watches home from outside. — gate: a deliberately failed job
    reaches the owner's phone.
+   **Alerts part done** (owner, 2026-12-07): TrueNAS's alerts already reach the owner by
+   email. Still open: the Uptime Kuma on the VPS watching home from outside.
 6. **Disk health is watched:** `smartd` on the XCP-ng host checks both passed-through
    hard disks and alerts to ntfy, because TrueNAS cannot read their SMART data
    (`lab/systems/truenas.md`). Both pools are single disks, so a failing disk must be seen
@@ -344,6 +346,10 @@ only public apps wait for C, and only apps with a Postgres database wait for D.
    up yet. Later, these alerts and the hosts' metrics also go to a central monitoring
    system (which one is open). — gate: `smartctl` results for both disks are recorded,
    and a test alert reaches the owner's phone.
+   **Set up 2026-12-07** (`agents/journal/2026-12-07-smartd-xcp-host.md`): `smartd` watches
+   all five of the host's disks with weekly short and monthly long self-tests; every warning
+   goes to ntfy, and critical errors also by email, once per problem (owner: no inbox
+   flooding). Readings recorded; the test alert was sent, its arrival not yet confirmed.
 
 ### B. Before the first internal app moves
 

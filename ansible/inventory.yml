@@ -24,6 +24,17 @@ all:
         xo-ce:
           ansible_host: 10.22.33.100
           ansible_user: xo
+          # The vendor apt repositories this VM has besides Debian's, in
+          # cache-client.yml's `lan_cache_vendor_apt` shape (file, upstream
+          # address, the cache's remote key in remotes.txt). Xen Orchestra's
+          # installer put them there for Node and yarn.
+          lan_cache_vendor_apt:
+            - file: /etc/apt/sources.list.d/nodesource.list
+              upstream: https://deb.nodesource.com/node_24.x
+              remote: nodesource-apt
+            - file: /etc/apt/sources.list.d/yarn.list
+              upstream: https://dl.yarnpkg.com/debian/
+              remote: yarn-apt
         cache-1:
           ansible_host: 10.22.33.137
           ansible_user: debian
@@ -39,10 +50,10 @@ all:
     lan_cache_clients:
       # apt and Docker through cache-1 (cache-client.yml).
       hosts:
+        xo-ce:
         proxy-1:
         agent-1:
     lan_cache_exempt:
       # Each with its reason.
       hosts:
         cache-1: # it is the cache; it must not depend on itself
-        xo-ce: # an old VM, to be replaced (owner, 2026-11-17); updated through the cache by hand once

@@ -302,9 +302,9 @@ would not have measured normal use.
    workstation, a laptop). The cache's address is one variable in the role.
    One switch in the role points clients back at the upstream repositories,
    so if the cache goes wrong, a rerun of the role takes the LAN off it. Old
-   VMs are not reconfigured; apt-cacher-ng goes when its VM, `.254`, is
-   dropped with the rest. — gate: the role is in the repo, a test VM is
-   switched to upstream and back with it, and `lab/inventory/services.md` has the
+   VMs are not reconfigured, except `xo-ce` (below); apt-cacher-ng goes when
+   its VM, `.254`, is dropped with the rest. — gate: the role is in the repo, a
+   test VM is switched to upstream and back with it, and `lab/inventory/services.md` has the
    new cache's row in place of the apt cache row once `.254` is gone.
    **Mostly done 2026-11-18:** `ansible/cache-client.yml` (a playbook, not a
    role), on every host in the inventory's `lan_cache_clients` group, which a
@@ -315,6 +315,17 @@ would not have measured normal use.
    fetched nothing from cache-1) and a rerun switched it back (apt lists and a
    `docker pull` through cache-1). Not done: the workstation and laptops, and
    the apt cache row, which waits for `.254`.
+   **`xo-ce` added 2026-12-07:** the owner stopped planning to replace it, so
+   the exemption it had went. It is in `lan_cache_clients`; the playbook now also
+   writes the one-line `/etc/apt/sources.list` it has, points its NodeSource and
+   yarn lists at the cache (two new remotes), and comments out the apt-cacher-ng
+   proxy that had been sending all its apt traffic to `.254`. Verified: apt fetched
+   the three Debian suites and both vendor repositories from cache-1, a package
+   downloaded twice (3.8 MB/s then 16 MB/s), `lan_cache=""` and a rerun put it
+   back and forth, and a second run changed nothing
+   (`agents/journal/2026-12-07-xo-ce-lan-cache.md`). Not done for it: Xen
+   Orchestra's own updater still clones `github.com` and fetches npm packages
+   itself, which is not apt.
 5. **The month's trial, measured.** At least a month of normal use after step
    3: hit rate, bytes served from disk against bytes fetched upstream, `df`
    on the volume against the cap, idle memory, and every manual clean-up.

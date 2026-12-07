@@ -5,8 +5,7 @@ The LAN's pull-through cache for apt packages, container images, npm and Python 
 `http://<cache-1>` on the LAN only; the address is in `lab/inventory/network.md`.
 
 **Status:** running (`agents/journal/2026-11-16-deploy-artifact-keeper.md`).
-Clients: `oob-1` (its own apt sources) and every VM in the inventory's `lan_cache_clients`
-group (`ansible/cache-client.yml`; `proxy-1` first).
+Clients: `oob-1` (its own apt sources); `xo-ce`, `proxy-1` and `agent-1` through `ansible/cache-client.yml`.
 
 **Sign-in:** the web UI, at `https://cache.home.<zone>/`, through Authentik
 by OIDC (`NOTES.md`, "Sign-in"). apt and Docker clients need none.
@@ -28,8 +27,8 @@ by OIDC (`NOTES.md`, "Sign-in"). apt and Docker clients need none.
 | `github-releases` | `github.com` | 30 GB | `http://<cache-1>/general/github-releases/<owner>/<repo>/releases/download/<tag>/<file>` (gh on `agent-1`). GitHub CLI's apt repository is refused: `NOTES.md`, "Quirks" |
 | `pypi` | `pypi.org` | 30 GB | `index-url = http://<cache-1>/pypi/pypi/simple/` with `trusted-host = <cache-1>` in `pip.conf` (pip refuses a plain-HTTP index otherwise); the index reports upload times. No client yet |
 | `antigravity` | `storage.googleapis.com/antigravity-public` | 10 GB | `http://<cache-1>/general/antigravity/<path from Google's manifest>` (the Antigravity CLI on `agent-1`, `ansible/files/agent/agy-update.sh`) |
-
-Clients today: `oob-1` (`ansible/oob.yml`); `proxy-1` and `agent-1`, apt and Docker Hub (`ansible/cache-client.yml`).
+| `nodesource-apt` | `deb.nodesource.com/node_24.x` | 15 GB | `deb [signed-by=<NodeSource's key>] http://<cache-1>/debian/nodesource-apt nodistro main` (used by `xo-ce`) |
+| `yarn-apt` | `dl.yarnpkg.com/debian` | 15 GB | `deb [signed-by=<yarn's key>] http://<cache-1>/debian/yarn-apt stable main` (used by `xo-ce`) |
 
 ## Data
 

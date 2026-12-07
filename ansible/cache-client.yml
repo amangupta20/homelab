@@ -1,9 +1,10 @@
 # Point a home VM's apt and Docker at the LAN cache on cache-1
-# (apps/homeserver/artifact-keeper/README.md). Every home VM built from code
-# runs this right after common.yml and xcpng.yml, before its own playbook
-# installs anything (ansible/README.md, "Adding a host"). Run from ansible/:
+# (apps/homeserver/artifact-keeper/README.md). Every home VM runs this before
+# its own playbook installs anything (ansible/README.md, "Adding a host"). Run
+# from ansible/:
 #   ansible-playbook cache-client.yml --check --diff     # read this first
 #   ansible-playbook cache-client.yml
+#   ansible-playbook cache-client.yml -e lan_cache=      # back to the internet
 #
 # Which hosts: the `lan_cache_clients` group in inventory.yml. Every host in
 # `xcpng` must be in it or in `lan_cache_exempt`; .githooks/check-cache-clients.py
@@ -12,13 +13,23 @@
   hosts: lan_cache_clients
   become: true
   vars:
-    # Set to "" and rerun to go straight to the internet again.
-    lan_cache: http://10.22.33.137
+    # Where the cache is. `lan_cache` is set to "" to put a host straight back
+    # on the internet; `cache_url` stays, so the switch can undo itself.
+    cache_url: http://10.22.33.137
+    lan_cache: "{{ cache_url }}"
   tasks:
-    # Debian 13's cloud images read their mirrors from these lists
-    # (`mirror+file:` in /etc/apt/sources.list.d/debian.sources). apt tries
-    # them in order and moves to the next when one fails, so with cache-1 down
-    # it falls back to Debian's own mirror by itself.
+    # Debian 13 cloud images (cache-1, proxy-1, agent-1) keep apt's Debian
+    # sources in the deb822 file /etc/apt/sources.list.d/debian.sources, which
+    # reads its addresses from the mirror lists in /etc/apt/mirrors/. A VM built
+    # from an older image (xo-ce) still has the one-line /etc/apt/sources.list.
+    # Both are written with cache-1 first and Debian's own mirror second: apt
+    # tries them in order and moves to the next when one fails, so it falls back
+    # by itself when cache-1 is down.
+    - name: Does apt read its Debian sources from the deb822 file
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/debian.sources
+      register: debian_sources
+
     - name: apt mirrors, cache first, Debian's own second
       ansible.builtin.copy:
         dest: "/etc/apt/mirrors/{{ item.list }}.list"
@@ -33,12 +44,99 @@
       loop:
         - { list: debian, remote: debian }
         - { list: debian-security, remote: debian-security }
-      register: apt_mirrors
+      register: apt_mirror_lists
+      when: debian_sources.stat.exists
 
-    - name: Refresh apt's lists through the new mirrors
+    # Written whole, because a one-line file has no mirror list to point at. The
+    # three suites and the main component are the ones Debian's own sources.list
+    # had on xo-ce; a classic-sources host with others needs this template
+    # extended. The old file is kept beside it as sources.list.<timestamp>~.
+    - name: The one-line sources.list, cache first, Debian's own second
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list
+        content: |
+          # Written by ansible/cache-client.yml (ansible/README.md, "Adding a host").
+          # cache-1 first, Debian's own mirror second, so apt falls back by itself
+          # when cache-1 is down. deb-src lines are kept.
+          {% set release = ansible_facts['distribution_release'] %}
+          {% set suites = [
+               {'suite': release, 'cache': 'debian', 'upstream': 'http://deb.debian.org/debian/'},
+               {'suite': release ~ '-updates', 'cache': 'debian', 'upstream': 'http://deb.debian.org/debian/'},
+               {'suite': release ~ '-security', 'cache': 'debian-security', 'upstream': 'http://security.debian.org/debian-security'}] %}
+          {% for kind in ['deb', 'deb-src'] %}
+          {% for s in suites %}
+          {% if lan_cache %}
+          {{ kind }} {{ lan_cache }}/debian/{{ s.cache }} {{ s.suite }} main
+          {% endif %}
+          {{ kind }} {{ s.upstream }} {{ s.suite }} main
+          {% endfor %}
+          {% endfor %}
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+      register: classic_sources
+      when: not debian_sources.stat.exists
+
+    # Vendor apt repositories that this host has, which the cache carries too
+    # (`apps/homeserver/artifact-keeper/remotes.txt`): the host var
+    # `lan_cache_vendor_apt` names each file, its upstream and the cache's
+    # remote key. Only the address changes, so the suite, the component and the
+    # vendor's signing key stay as the vendor's own installer wrote them.
+    - name: Vendor apt repositories through the cache
+      ansible.builtin.replace:
+        path: "{{ item.file }}"
+        regexp: "{{ item.upstream | regex_escape }}"
+        replace: "{{ lan_cache }}/debian/{{ item.remote }}"
+      loop: "{{ lan_cache_vendor_apt | default([]) }}"
+      register: vendor_sources
+      when: lan_cache | length > 0
+
+    - name: Vendor apt repositories straight upstream again
+      ansible.builtin.replace:
+        path: "{{ item.file }}"
+        regexp: "{{ cache_url | regex_escape }}/debian/{{ item.remote }}"
+        replace: "{{ item.upstream }}"
+      loop: "{{ lan_cache_vendor_apt | default([]) }}"
+      register: vendor_sources_upstream
+      when: lan_cache | length == 0
+
+    # An apt proxy takes every request, so an address here would send cache-1's
+    # own requests through it: the old apt-cacher-ng VM (`apt-cache`) is set as
+    # apt's HTTP proxy on some old VMs (xo-ce, /etc/apt/apt.conf.d/proxy). It is
+    # commented out rather than deleted, and the backup keeps the line. apt skips
+    # configuration files whose name has a dot in it, so the backup goes unread.
+    - name: apt configuration files that name a proxy
+      ansible.builtin.find:
+        paths: /etc/apt/apt.conf.d
+        contains: 'Proxy'
+        read_whole_file: true
+        excludes: ['*~']
+        file_type: file
+        recurse: false
+      register: apt_proxy_files
+      when: lan_cache | length > 0
+
+    - name: Comment out an apt proxy, which would bypass cache-1
+      ansible.builtin.replace:
+        path: "{{ item.path }}"
+        regexp: '^(?!\s*//).*\bProxy\b.*$'
+        replace: '// cache-client.yml: a proxy here would send apt past cache-1
+          (ansible/README.md, "Adding a host")\n//\g<0>'
+        backup: true
+      loop: "{{ apt_proxy_files.files | default([]) }}"
+      register: apt_proxy_comments
+      when: lan_cache | length > 0
+
+    - name: Refresh apt's lists through the new sources
       ansible.builtin.apt:
         update_cache: true
-      when: apt_mirrors.changed
+      when: >-
+        (apt_mirror_lists.changed | default(false))
+        or (classic_sources.changed | default(false))
+        or (vendor_sources.changed | default(false))
+        or (vendor_sources_upstream.changed | default(false))
+        or (apt_proxy_comments.changed | default(false))
 
     # Written before Docker is installed too, so a host that gets Docker later
     # pulls its first image through the cache.

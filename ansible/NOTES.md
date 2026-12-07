@@ -18,7 +18,12 @@ When each playbook in `README.md` first ran, and what showed it worked.
   (`agents/journal/2026-11-16-deploy-artifact-keeper.md`).
 - `cache-client.yml`: first ran on `proxy-1` on 2026-11-18: `apt update` then
   fetched its lists from cache-1, a `docker pull` went through the mirror
-  (cache-1's log), and a second run changed nothing.
+  (cache-1's log), and a second run changed nothing. On `xo-ce` on 2026-12-07:
+  `apt update` fetched Debian's three suites, both `Sources` indices and the
+  NodeSource and yarn repositories from cache-1, a package downloaded twice
+  went 3.8 MB/s then 16 MB/s, `-e lan_cache=` put it straight back on the
+  internet and a normal run returned it, and a second run changed nothing
+  (`agents/journal/2026-12-07-xo-ce-lan-cache.md`).
 - `proxy.yml`: first ran on 2026-11-18
   (`agents/journal/2026-11-18-build-proxy-1-traefik.md`).
 - `agent.yml`: first ran on `agent-1` on 2026-11-22: a full upgrade with one

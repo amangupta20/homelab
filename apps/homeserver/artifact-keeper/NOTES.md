@@ -129,9 +129,9 @@ layers that exist on both Docker Hub and ghcr.io.
   cache), most likely the router's GitHub detour (`agents/decisions/open-questions.md`, "Home network"). npm and Node
   were fetched twice the same day: npm metadata for `@openai/codex` 5.2 s then 0.19 s, Node 26.8.2's 33 MB
   tarball 6.4 s then 0.39 s, its SHA-256 equal to Node's `SHASUMS256.txt`.
-- **Plain HTTP.** apt checks package signatures itself and Docker checks image
-  digests, so the transport adds no trust. Docker daemons must list
-  `10.22.33.137` under `insecure-registries` to use it.
+- **A host's own apt proxy hides the cache.** `xo-ce` had the old apt-cacher-ng (`apt-cache`, port 3142) set as apt's HTTP proxy in `/etc/apt/apt.conf.d/proxy`; an
+  apt proxy takes every request, cache-1's included, so pointing that VM's sources at cache-1 changed nothing
+  on its own. `ansible/cache-client.yml` comments such a line out before writing the sources (2026-12-07).
 - **The backend is `main`, pinned by digest**, until a release carries the
   per-remote cap (plan, "Which image").
 - **A format not in the `Caddyfile`** reaches the web UI and gets an HTML 404.
@@ -149,4 +149,4 @@ layers that exist on both Docker Hub and ghcr.io.
 When the facts in `README.md` were true from, or were checked.
 
 - Running since 2026-11-16.
-- Clients: `oob-1` through `ansible/oob.yml` from 2026-11-17; `proxy-1` (apt and the Docker Hub mirror) and the rest of `lan_cache_clients` through `ansible/cache-client.yml` from 2026-11-18.
+- Clients: `oob-1` through `ansible/oob.yml` from 2026-11-17; `proxy-1` (apt and the Docker Hub mirror) and the rest of `lan_cache_clients` through `ansible/cache-client.yml` from 2026-11-18; `xo-ce` from 2026-12-07 (Debian's, NodeSource's and yarn's apt repositories, 14 MB of Debian `Sources` indices included; it has no Docker).

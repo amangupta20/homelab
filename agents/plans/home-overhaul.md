@@ -9,7 +9,7 @@ tags:
 
 # Home overhaul
 
-**Status:** in progress — A1 done 2026-11-14; A6 set up 2026-12-07 (`lab/systems/oob.md`); A2, the read-only
+**Status:** in progress — A1 done 2026-11-14 (`lab/systems/oob.md`); A6 set up 2026-12-07; A2, the read-only
 recon, done 2026-11-14 (facts in `lab/inventory/` and `lab/systems/truenas.md`); A3 done
 2026-11-15, after a rerun of a replication that failed on a checksum error in `imp`
 (checked 2026-11-16); B4a phase 1, the home proxy, done 2026-11-18

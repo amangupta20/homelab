@@ -19,6 +19,14 @@ owner file, and is deleted from this list.
 ## Platform (XCP-ng, Xen Orchestra)
 
 - Do the live XO backup schedules and retention match `lab/systems/backups.md`?
+- Does the Xen Orchestra token in `kv/homelab/xo` still work? On 2026-12-07 the
+  REST API's `GET /rest/v0/vms` answered 401 `invalid credentials` for it, and the
+  same token on the websocket API (`wss://…/api/`) authenticated as an "unknown
+  user" whose `xo.getAllObjects` was refused with "not enough permissions",
+  which is why `xo-ce` could not be checked for a list of VMs. Whether `tofu
+  plan`, which hands that token to the provider (`iac/run.sh`), still works was
+  not run. XO itself answered: web UI 200, and xo-server has a live xapi session
+  to the pool.
 
 ## Backups
 
@@ -403,6 +411,12 @@ Page: `lab/systems/router.md`. Agent's notes, 2026-11-13, for the owner to close
   (owner, 2026-11-22).
 
 ## Docs that disagree (added 2026-11-19, during the repo clean-up)
+
+- `lab/inventory/services.md` (apt cache row) says the VMs point at apt-cacher-ng in
+  `/etc/apt/apt.conf.d/00proxy`. On `xo-ce` on 2026-12-07 the file was
+  `/etc/apt/apt.conf.d/proxy`. Read on that VM only, and that line is commented out
+  there now (`agents/journal/2026-12-07-xo-ce-lan-cache.md`); the Ubuntu VMs that may
+  still use the old cache were not checked.
 
 - `apps/homeserver/traefik/NOTES.md`, "Not done yet (phase 2)", says `proxy-1`
   pulls Traefik's image and apt packages directly and that the cache client

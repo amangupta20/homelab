@@ -34,3 +34,7 @@ No snapshot exists for the host's own system. The old config is kept beside it a
 
 - The owner has not yet confirmed the two test alerts arrived on ntfy and by email.
 - The SSD at 49 °C: watch whether it climbs (alert at 55 °C).
+
+## Follow-up (2026-12-07)
+
+The owner confirmed both test alerts arrived, on ntfy and by email.

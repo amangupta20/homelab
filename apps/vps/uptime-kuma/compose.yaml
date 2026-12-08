@@ -1,0 +1,74 @@
+# Uptime Kuma (v2): tailnet-only uptime monitor on the VPS (two-monitor trial).
+# Tailnet only: Traefik refuses any client outside the tailnet range. Source of the shape: README.md.
+
+services:
+  uptime-kuma:
+    # Pinned, not `latest` or 3.0 beta. Rootless (`node` user); arm64 listed by `docker manifest inspect`, 2026-12-08.
+    image: louislam/uptime-kuma:2.5.13-rootless
+    restart: unless-stopped
+    environment:
+      # Skips the first-start database setup screen and writes SQLite db-config.json on /app/data.
+      UPTIME_KUMA_DB_TYPE: sqlite
+    volumes:
+      # SQLite database (kuma.db), db-config.json, and uploaded assets.
+      - uptime-kuma-data:/app/data
+    # No published port: Traefik is the only way in.
+    expose:
+      - "3001"
+    healthcheck:
+      # Built-in Go binary; checks http://127.0.0.1:3001.
+      test: ["CMD", "extra/healthcheck"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 180s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.services.uptime-kuma.loadbalancer.server.port=3001
+
+      # Tailnet only: the UI and API sit behind Authentik's forward-auth (NOTES.md, "Sign-in").
+      - traefik.http.routers.uptime-kuma.rule=Host(`${UPTIME_KUMA_HOST:?}`)
+      - traefik.http.routers.uptime-kuma.entrypoints=websecure
+      - traefik.http.routers.uptime-kuma.middlewares=uptime-kuma-tailnet,uptime-kuma-authentik
+      - traefik.http.routers.uptime-kuma.service=uptime-kuma
+      # The zone's wildcard certificate, over DNS-01 (lab/systems/vps.md, "Certificates").
+      - traefik.http.routers.uptime-kuma.tls.certresolver=cloudflare
+      - traefik.http.routers.uptime-kuma.tls.domains[0].main=${ZONE:?}
+      - traefik.http.routers.uptime-kuma.tls.domains[0].sans=*.${ZONE:?}
+
+      # Authentik's embedded outpost paths on this host (sign-in callback, sign-out), tailnet only.
+      - traefik.http.routers.uptime-kuma-outpost.rule=Host(`${UPTIME_KUMA_HOST:?}`) && PathPrefix(`/outpost.goauthentik.io/`)
+      - traefik.http.routers.uptime-kuma-outpost.priority=100
+      - traefik.http.routers.uptime-kuma-outpost.entrypoints=websecure
+      - traefik.http.routers.uptime-kuma-outpost.middlewares=uptime-kuma-tailnet
+      - traefik.http.routers.uptime-kuma-outpost.service=authentik@docker
+      - traefik.http.routers.uptime-kuma-outpost.tls.certresolver=cloudflare
+      - traefik.http.routers.uptime-kuma-outpost.tls.domains[0].main=${ZONE:?}
+      - traefik.http.routers.uptime-kuma-outpost.tls.domains[0].sans=*.${ZONE:?}
+
+      # Push / heartbeat check-ins from home backup jobs over the tailnet: bypass forward-auth so
+      # automated callers without an Authentik session can check in; each monitor uses a secret push token.
+      - traefik.http.routers.uptime-kuma-push.rule=Host(`${UPTIME_KUMA_HOST:?}`) && PathPrefix(`/api/push/`)
+      - traefik.http.routers.uptime-kuma-push.priority=100
+      - traefik.http.routers.uptime-kuma-push.entrypoints=websecure
+      - traefik.http.routers.uptime-kuma-push.middlewares=uptime-kuma-tailnet
+      - traefik.http.routers.uptime-kuma-push.service=uptime-kuma
+      - traefik.http.routers.uptime-kuma-push.tls.certresolver=cloudflare
+      - traefik.http.routers.uptime-kuma-push.tls.domains[0].main=${ZONE:?}
+      - traefik.http.routers.uptime-kuma-push.tls.domains[0].sans=*.${ZONE:?}
+
+      # The tailnet's address range (Tailscale's CGNAT block); anyone else gets 403.
+      - traefik.http.middlewares.uptime-kuma-tailnet.ipallowlist.sourcerange=100.64.0.0/10
+      # Forward-auth through Authentik's embedded outpost (application `uptime-kuma`, single-application mode).
+      # Same outpost container address as apps/vps/cloudbeaver/compose.yaml.
+      - traefik.http.middlewares.uptime-kuma-authentik.forwardauth.address=http://compose-reboot-optical-matrix-gsjyeo-server-1:9000/outpost.goauthentik.io/auth/traefik
+    networks:
+      - dokploy-network
+
+volumes:
+  uptime-kuma-data:
+
+networks:
+  dokploy-network:
+    external: true

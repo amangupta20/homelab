@@ -28,3 +28,5 @@ github-releases  generic 30   5    https://github.com
 mise-apt         debian  15   20   https://mise.jdx.dev/deb
 antigravity      generic 10   5    https://storage.googleapis.com/antigravity-public
 pypi             pypi    30   20   https://pypi.org
+nodesource-apt   debian  15   20   https://deb.nodesource.com/node_24.x
+yarn-apt         debian  15   20   https://dl.yarnpkg.com/debian

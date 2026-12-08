@@ -1,0 +1,21 @@
+# Kener
+
+**Status:** defined, not deployed yet. Uptime monitor and status page on the remote Virtual Private Server (VPS),
+reachable from the tailnet only, being compared side by side with a second monitor before picking one.
+
+- **Where:** remote VPS, deployed by Dokploy from `compose.yaml` here (`agents/skills/deploy-on-dokploy/`).
+- **Address:** `https://kener.<zone>` over Tailscale only (Traefik `ipallowlist` on `100.64.0.0/10`, wildcard
+  certificate from Traefik's `cloudflare` DNS-01 resolver as in `apps/vps/pgadmin/README.md`). Heartbeat push check-ins
+  from home backup jobs hit `/ext/heartbeat/<tag>/<secret>` over the tailnet; no public route is needed.
+- **Sign-in:** native OpenID Connect (OIDC) through Authentik (`apps/vps/authentik/README.md`), configured in Kener's
+  **Manage → OpenID Connect** UI (stored in PostgreSQL, not environment variables). Details in `NOTES.md`.
+- **Database:** `kener` on the shared PostgreSQL cluster on `pigsty-1` through `pg-proxy:5432`
+  (`apps/vps/pg-proxy/README.md`, `agents/plans/shared-postgres.md`). Redis runs inside the stack for BullMQ queues.
+- **Alerts:** webhook trigger to ntfy for all alerts, plus Resend email trigger for critical alerts only, sent once on
+  trigger and once on resolve (`NOTES.md`, "Alerting"). No monitors or triggers are created yet.
+- **Secrets:** `kv/dokploy/kener` in OpenBao (`lab/systems/openbao.md`, `.env.example`).
+- **Backups:** PostgreSQL holds monitors, incidents, images, users and settings, covered by the shared cluster's
+  pgBackRest backups (`lab/systems/backups.md`). Redis holds transient queue state only; restoring Kener needs the
+  PostgreSQL backup and `KENER_SECRET_KEY` from OpenBao.
+
+Sources, choices, sign-in setup, alerting check and deploy steps: `NOTES.md`.

@@ -15,6 +15,8 @@ domains before writing anything here (`agents/review/secret-scanning.md`).
 | `pgadmin/`, `cloudbeaver/` | web UIs for the shared Postgres, tailnet only |
 | `technitium/` | the home DNS cluster's secondary node and fallback resolver, tailnet only |
 | `sablier/` | stops idle apps and starts them on the next request |
+| `kener/` | uptime monitor and status page on trial, tailnet only, not deployed yet |
+| `uptime-kuma/` | uptime monitor on trial, tailnet only, not deployed yet |
 
 Each folder's README says its state and how you sign in. Only `hermes-webui/`
 is known to deploy from this repo's `main`; how Dokploy pulls the rest is in

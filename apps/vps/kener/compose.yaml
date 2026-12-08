@@ -1,0 +1,84 @@
+# Kener v4: uptime monitor and status page, tailnet only, on the shared Postgres (agents/plans/shared-postgres.md).
+# Source of the shape and what differs: NOTES.md.
+
+services:
+  redis:
+    # Pinned, not `latest`. arm64 checked with `docker manifest inspect`, 2026-12-08.
+    # BullMQ requires noeviction so queued monitoring and alert jobs are not dropped under memory pressure.
+    image: docker.io/redis:7.4.7-alpine
+    restart: unless-stopped
+    command: >
+      --requirepass ${KENER_REDIS_PASSWORD:?}
+      --maxmemory-policy noeviction
+    environment:
+      REDIS_PASSWORD: "${KENER_REDIS_PASSWORD:?}"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - kener
+
+  kener:
+    # Pinned, not `latest`. arm64 checked with `docker manifest inspect`, 2026-12-08.
+    image: docker.io/rajnandan1/kener:4.2.2
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      # Required by SvelteKit for CSRF protection in production; must match the browser URL.
+      ORIGIN: "https://${KENER_HOST:?}"
+      KENER_SECRET_KEY: "${KENER_SECRET_KEY:?}"
+      # Shared Postgres on pigsty-1 through pg-proxy (apps/vps/pg-proxy/).
+      DATABASE_URL: "postgresql://kener:${KENER_PG_PASSWORD:?}@pg-proxy:5432/kener"
+      REDIS_URL: "redis://:${KENER_REDIS_PASSWORD:?}@redis:6379"
+      # Email alerts via Resend (used when no SMTP_* variables are set).
+      RESEND_API_KEY: "${KENER_RESEND_API_KEY:?}"
+      RESEND_SENDER_EMAIL: "${KENER_RESEND_SENDER_EMAIL:?}"
+      # Interpolated as $NTFY_URL and $NTFY_TOKEN in Kener webhook triggers so credentials stay out of Kener's database.
+      NTFY_URL: "${KENER_NTFY_URL:?}"
+      NTFY_TOKEN: "${KENER_NTFY_TOKEN:?}"
+    # No published port: Traefik is the only way in, through the tailnet-only router below.
+    expose:
+      - "3000"
+    healthcheck:
+      # 127.0.0.1, not localhost: avoids IPv6 resolution surprises inside Alpine.
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3000/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 5s
+    labels:
+      # Always on (no Sablier): monitor schedules and tailnet heartbeat check-ins run continuously.
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.kener.rule=Host(`${KENER_HOST:?}`)
+      - traefik.http.routers.kener.entrypoints=websecure
+      - traefik.http.routers.kener.middlewares=kener-tailnet
+      # The zone's wildcard certificate, over DNS-01 (lab/systems/vps.md, "Certificates").
+      - traefik.http.routers.kener.tls.certresolver=cloudflare
+      - traefik.http.routers.kener.tls.domains[0].main=${ZONE:?}
+      - traefik.http.routers.kener.tls.domains[0].sans=*.${ZONE:?}
+      - traefik.http.services.kener.loadbalancer.server.port=3000
+      # The tailnet's address range (Tailscale's CGNAT block); anyone else gets 403.
+      - traefik.http.middlewares.kener-tailnet.ipallowlist.sourcerange=100.64.0.0/10
+    networks:
+      # dokploy-network for Traefik, pg-proxy, Authentik OIDC, Resend, ntfy and monitored targets; kener for Redis.
+      - dokploy-network
+      - kener
+
+volumes:
+  redis-data:
+
+networks:
+  dokploy-network:
+    external: true
+  # Redis only, kept off dokploy-network so no other app on the VPS can reach it.
+  kener:

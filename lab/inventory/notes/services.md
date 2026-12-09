@@ -18,7 +18,7 @@ linked journal entries hold the detail.
   and sent the probe trace; Artifact Keeper 2026-11-16, its first client
   (`oob-1`) 2026-11-17; Traefik on proxy-1 2026-11-18, the dashboard's
   forward-auth and the log dashboards 2026-11-21; the Orca server and the desktop on agent-1 2026-11-22. Hermes WebUI (second): deployed 2026-10-27,
-  updated 2026-11-21.
+  updated 2026-11-21. Kener: deployed and verified 2026-12-08 (`agents/journal/2026-12-08-deploy-kener.md`). Uptime Kuma (VPS): deployed, alerts/monitors verified, and backup restore-tested 2026-12-08.
 
 ## State detail
 
@@ -29,3 +29,9 @@ linked journal entries hold the detail.
   certificate, password sign-up 422 and login 401, Sablier wake 27–35 s; the
   owner's first sign-in worked and a probe trace went in over OpenTelemetry
   (`agents/journal/2026-11-10-deploy-langfuse.md` covers the deploy).
+- **Uptime Kuma (VPS):** container healthy on Dokploy (`main` commit `d4d2214`),
+  302 to Authentik over the tailnet, 204 on `/outpost.goauthentik.io/ping`,
+  404 on `/api/push/`, 403 from the public address (with and without forged
+  forwarding headers); all four monitors UP, ntfy and Resend test alerts
+  delivered, Garage volume backup and scratch SQLite restore verified
+  (`agents/journal/2026-12-08-deploy-uptime-kuma.md`).

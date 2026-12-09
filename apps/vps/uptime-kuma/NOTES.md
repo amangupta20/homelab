@@ -43,26 +43,36 @@ Three Traefik routers handle the host:
 3. `uptime-kuma-push`: `PathPrefix(/api/push/)` at priority `100` with `uptime-kuma-tailnet` only, bypassing
    forward-auth so automated home backup jobs on the tailnet can send heartbeats using per-monitor push tokens.
 
-## Alerts (not configured yet)
+## Alerts and monitors (configured 2026-12-08)
 
-Checked in `2.5.13` source (`server/notification-providers/` and `server/model/monitor.js`):
+Checked in `2.5.13` source (`server/notification-providers/` and `server/model/monitor.js`) and configured via
+Socket.IO (`apps/vps/uptime-kuma` container):
 
-- **ntfy:** built-in `ntfy` provider supports server URL, topic, access token or basic auth, and priority.
-- **Email (Resend):** built-in `smtp` provider (`nodemailer`) supports `smtp.resend.com`, port `465`, implicit TLS,
-  username `resend`, and a scoped Resend API key (`apps/vps/authentik/NOTES.md`, "Email").
-- **Once per problem:** monitor `resendInterval` defaults to `0`, notifying once on down and once on recovery.
+- **ntfy (default, all monitors):** built-in `ntfy` provider posting to `https://<ntfy-host>` topic `uptime-kuma`
+  with the bearer token from `kv/general/ntfy` (`aman` admin user).
+- **Email via Resend (critical monitors only):** built-in `smtp` provider (`nodemailer`) using `smtp.resend.com`,
+  port `465`, implicit TLS, username `resend`, password `alert_smtp_password` from `kv/general/pigsty`, sender
+  `Uptime Kuma <uptime-kuma@mail.<zone>>`, recipient `alert_email_to` from `kv/general/pigsty`.
+- **Once per problem:** monitor `resendInterval` is `0`, notifying once on down and once on recovery.
+- **Monitors:** Authentik (HTTPS `/`, critical: ntfy + email), OpenBao (HTTPS `:8200/v1/sys/health`, critical: ntfy +
+  email), ntfy (HTTPS `/v1/health`, critical: ntfy + email), and VPS Technitium DNS (DNS `A` lookup against the VPS
+  tailnet address port `53` for an authoritative `home.<zone>` record; ntfy only).
+  - Why Technitium instead of pgAdmin: from inside `dokploy-network`, requests to Traefik-routed tailnet-only apps
+    carry a Docker bridge IP and hit `403` from `ipallowlist` (`100.64.0.0/10`), and pgAdmin sleeps behind Sablier.
+    For Technitium, querying an authoritative `home.<zone>` record works from `dokploy-network`, whereas recursive
+    lookups return `EREFUSED` to the Docker IP.
 
-## Phase 2 (after merge — not done yet)
+## Phase 2 deploy (completed 2026-12-08)
 
-1. **DNS:** create a DNS-only `A` record for `uptime-kuma.<zone>` pointing at the VPS's tailnet IP.
-2. **Authentik (API or admin UI):** create proxy provider `uptime-kuma` (forward-auth, single-application mode, external
-   host `https://uptime-kuma.<zone>`) and application `uptime-kuma` bound to `homelab-admins`, then add it to the
-   embedded outpost.
-3. **Dokploy:** create the Compose service from `main` (`apps/vps/uptime-kuma/compose.yaml`, auto-deploy off), map
-   `UPTIME_KUMA_HOST` and `ZONE` from OpenBao (`kv/dokploy/uptime-kuma`), and add the project to the OpenBao
-   provider's assignments (`lab/systems/openbao.md`).
-4. **First start & verify:** complete Uptime Kuma's admin account creation behind Authentik, verify `403` from outside
-   the tailnet, `302` to Authentik on `/` without a session, and `200`/`404` (not `302`) on `/api/push/` over the
-   tailnet; configure ntfy + Resend SMTP channels (no monitors yet unless requested).
-5. **Backups:** schedule `uptime-kuma-data` backup to Garage and verify with a restore test (`lab/systems/backups.md`);
-   note SQLite consistency (either stop briefly during backup or snapshot with `sqlite3 .backup`).
+Recorded in `agents/journal/2026-12-08-deploy-uptime-kuma.md`:
+
+1. **DNS:** Cloudflare DNS-only `A` record for `uptime-kuma.<zone>` pointing at the VPS's tailnet IP.
+2. **Authentik (API):** proxy provider `uptime-kuma` (forward-auth, single-application mode, external host
+   `https://uptime-kuma.<zone>`) and application `uptime-kuma` bound to `homelab-admins`, added to the embedded
+   outpost.
+3. **Dokploy (API):** project and Compose service `uptime-kuma` from `main` (`apps/vps/uptime-kuma/compose.yaml`,
+   `autoDeploy` false), `UPTIME_KUMA_HOST` and `ZONE` from OpenBao (`kv/dokploy/uptime-kuma`), and the project added
+   to the `openbao` vault provider's assignments (`lab/systems/openbao.md`). Internal admin credentials (`admin_user`,
+   `admin_password`) stored in `kv/dokploy/uptime-kuma`.
+4. **Backups:** Dokploy volume backup `uptime-kuma-data-backup` (`turnOff: true`, `0 0 * * *`, `keepLatestCount: 14`)
+   to destination `garage`; manual backup and scratch restore from Garage verified 2026-12-08.

@@ -19,10 +19,13 @@ resource "xenorchestra_vm" "proxy" {
   tags             = ["managed-by-opentofu", "proxy"]
 
   # Sizing proposed 2026-11-18 and accepted by the owner going ahead with it:
-  # Traefik alone, a few routes. Raised if it runs near the top.
+  # Traefik alone, a few routes. Raised 2026-12-08 (owner) for the home uptime
+  # monitor: about 590 MB was in use of 1 GiB before it, and the monitor adds about
+  # 150 MB. Dynamic memory 512 MiB to 2 GiB. memory_max sets the static and dynamic
+  # maximum together (cache-vm.tf); the static minimum comes from the template.
   cpus       = 1
-  memory_max = 1024 * 1024 * 1024
-  memory_min = 256 * 1024 * 1024
+  memory_max = 2048 * 1024 * 1024
+  memory_min = 512 * 1024 * 1024
   vga        = "std"
 
   hvm_boot_firmware = "uefi"
@@ -34,11 +37,12 @@ resource "xenorchestra_vm" "proxy" {
     mac_address = local.proxy.mac
   }
 
-  # 10 GB in whole 2 MiB blocks (see the cache-1 disk for why).
+  # 25 GB in whole 2 MiB blocks (see the cache-1 disk for why); 10 GB until
+  # 2026-12-08, raised for the home uptime monitor (owner).
   disk {
     sr_id      = data.xenorchestra_sr.nvme.id
     name_label = "${local.proxy.hostname}-root"
-    size       = 4769 * 2 * 1024 * 1024
+    size       = 11921 * 2 * 1024 * 1024
   }
 
   cloud_config = templatefile("${path.module}/cloud-init/user-data.yaml.tftpl", {

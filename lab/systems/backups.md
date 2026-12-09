@@ -96,6 +96,11 @@ plan: `agents/plans/offsite-backups.md`). OpenBao has both tiers in place.
   agent-1, and every table's row count matched live (`agents/journal/2026-12-05-restore-test-pigsty-b2.md`).
 - [x] OpenBao (Tier 2 Backblaze B2 offsite): Raft snapshot restore from Backblaze B2 into
   a fresh throwaway instance on the workstation (`agents/journal/2026-10-31-restore-test-openbao-b2.md`).
+- [x] Uptime Kuma (Tier 1 Garage S3): Dokploy volume backup (`uptime-kuma-data`,
+  container stopped during capture) restored from Garage into a scratch
+  directory on `agent-1`; `PRAGMA integrity_check` passed and the admin user,
+  two notification channels, and four monitors matched
+  (`agents/journal/2026-12-08-deploy-uptime-kuma.md`).
 
 ## Still to test
 

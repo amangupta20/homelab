@@ -188,7 +188,11 @@ services:
       # Its SQLite database: Resolvr's own users and sessions; nothing to back up.
       - /srv/traefik/resolvr:/app/data
     networks:
-      - resolvr
+      # A fixed address too: with none, Docker gave Resolvr the first free one,
+      # 172.31.250.2, when it started before Traefik at boot, and Traefik then
+      # failed with "Address already in use" (2026-12-08).
+      resolvr:
+        ipv4_address: 172.31.250.3
     # No published port: only Traefik reaches it, on the resolvr network (port 8787).
     read_only: true
     tmpfs:

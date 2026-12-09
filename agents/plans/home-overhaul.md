@@ -264,6 +264,34 @@ ephemeral IP cannot be turned into a reserved one with the same address later.
 Oracle does not document the free tier's reserved-IP limit; users report one.
 Check the account's Service Limits page before creating the VM.
 
+### Uptime monitoring
+
+Two instances of the same monitor, one per side, each watching only its own side, so
+one failure sends one alert (owner, 2026-12-08). Which app is still on trial: Kener and
+Uptime Kuma run side by side on the VPS (`apps/vps/kener/`, `apps/vps/uptime-kuma/`);
+the one the owner keeps opening after about a month stays, and the same app runs at home.
+
+- **Remote instance (VPS):** watches the VPS's services, plus home from outside with a
+  few checks: the Home router (is home's internet up?) and the machine the home instance
+  runs on (is home's monitor up?). The router answering while the rest does not means
+  the host or that machine is down, not the internet.
+- **Home instance:** watches home's services directly on the LAN, plus one check on the
+  remote instance, so a dead VPS also sends one alert.
+- **Why split:** a home internet outage of five minutes must send one alert, not one per
+  home service; the home instance sees the LAN as healthy and stays quiet, and the
+  remote instance sends the one alert.
+- **Grace period:** a check alerts after about three failures a minute apart, so a router
+  reboot pages nobody; the remote's home checks wait about five minutes.
+- **Accepted:** while home is offline the home instance cannot send alerts (ntfy and
+  Resend are on the internet); the remote's one alert already says home is offline.
+- **Alerts** follow the lab's rule: everything to ntfy, critical also by email, once per
+  problem. Pigsty's alert rules stay for metrics (disk, memory, Postgres); the monitors
+  answer only "is it up, does it answer".
+- **Monitors from files,** not clicks: AutoKuma labels or Kener's API, so adding an app
+  adds its check.
+- **Where the home instance runs** is open ("Open, for the owner"): not on `docker-1`,
+  whose failure it would then not report.
+
 ### Databases
 
 Home apps' Postgres databases go to the shared Pigsty cluster
@@ -660,6 +688,8 @@ move before its public route exists.
 
 ## Open, for the owner
 
+- Where the home uptime monitor runs ("Uptime monitoring"): `proxy-1` or the Pi
+  (`oob-1`); not `docker-1`.
 - Where the Pigsty primary sits (after D1).
 - Which tailnet machines take the tailnet's DNS today, before override is turned on
   (B4b). The resolver itself is chosen: Technitium on the Pi and the VPS (2026-11-23).

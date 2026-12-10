@@ -106,6 +106,13 @@ them and links its journal entry here.
 9. **Backups:** set up the Dokploy volume or database backup to the Garage
    destination at home, or the app's own backup, and run it once.
 
+10. **Sleep and uptime check:** decide whether the app sleeps under Sablier (rarely
+    used, starts within two minutes, no scheduled job that must run;
+    `apps/vps/sablier/README.md`, the Blinko and pgAdmin compose files as examples),
+    and add its check to the VPS uptime monitors. A sleeping app gets a check about
+    every 12 hours with a timeout longer than Sablier's, so it is not kept awake
+    (`agents/plans/home-overhaul.md`, "Order of the apps"). **UNTESTED** as a step.
+
 ## Verify
 
 - The app answers on its domain (or tailnet address) and its health check is

@@ -9,6 +9,8 @@ linked journal entries hold the detail.
   of 2026-11-14, through the Xen Orchestra, TrueNAS and Portainer APIs and SSH.
   Nextcloud AIO went down at 2026-11-13 22:56 UTC, read from its container's
   log in that recon.
+- Nextcloud AIO running again, home network only: 2026-12-10, `occ status` on
+  `gpu_docker` (`agents/journal/2026-12-10-start-nextcloud-temporarily.md`).
 - Home network DHCP and DNS: 2026-11-13, over SSH on the router.
 - Dokploy and OpenBao's health: the VPS recon of 2026-10-26. Dokploy reading
   OpenBao at deploy time: 2026-10-27. OpenBao's restore test: 2026-10-29.

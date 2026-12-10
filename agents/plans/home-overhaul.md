@@ -364,6 +364,9 @@ only public apps wait for C, and only apps with a Postgres database wait for D.
    must be moved out of its volume: AIO always starts its newest image, which repeats
    the upgrade to Nextcloud 35 that this app broke. — gate: Nextcloud answers on
    Nextcloud 35, and the next nightly backup succeeds.
+   **Running for now** (owner, 2026-12-10; `agents/journal/2026-12-10-start-nextcloud-temporarily.md`):
+   `files_archive` moved out, Nextcloud upgraded itself to 35.0.2 and answers on the home
+   network only; the daily backup is still off. Still open: the backup, and the move.
 5. **Failures are seen:** TrueNAS alerts and backup jobs post to ntfy; a fresh Uptime
    Kuma on the VPS watches home from outside. — gate: a deliberately failed job
    reaches the owner's phone.

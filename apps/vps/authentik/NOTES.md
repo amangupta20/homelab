@@ -100,6 +100,15 @@ These live in Authentik's database. Set through its API on 2026-11-10, with the 
   signed in. Copy the link and send it yourself; Authentik does not mail invitations. A new user
   has no second factor until they add one at `/if/user/`; nothing forces it yet.
 
+- **Agent account** (owner, 2026-12-10): user `homelab-agent-1`, in group `homelab-agents` only, for agents that
+  must use an app's own sign-in (Kener's admin API takes a session, not its API key). The group is bound only to
+  apps the owner allows explicitly: `kener` so far, where it maps to Kener's `admin` role. Its password is in
+  OpenBao (`kv/homelab/authentik-agent`); its email is a placeholder on `.invalid`, because Kener needs an email
+  claim. It has no second factor, so it signs in with the password alone; the group binding is what limits it.
+  Signing in without a browser works through the flow executor API: identification, password, then the user-login
+  stage, which answers only when the body carries `remember_me`. Tested 2026-12-10: signed in to Kener and read its
+  alert rules through `/manage/api`.
+
 Use a separate, non-admin account for signing in to apps: `akadmin` is refused everywhere outside the tailnet. An
 invitation is the way to make that account.
 

@@ -287,6 +287,8 @@ the one the owner keeps opening after about a month stays, and the same app runs
 - **Alerts** follow the lab's rule: everything to ntfy, critical also by email, once per
   problem. Pigsty's alert rules stay for metrics (disk, memory, Postgres); the monitors
   answer only "is it up, does it answer".
+- **Sleeping apps** get a rare check, about every 12 hours, with a timeout longer than
+  Sablier's two minutes, so the monitor does not keep them awake (owner, 2026-12-10).
 - **Monitors from files,** not clicks: AutoKuma labels or Kener's API, so adding an app
   adds its check.
 - **Where the home instance runs** is open ("Open, for the owner"): not on `docker-1`,
@@ -647,6 +649,15 @@ Small internal apps → the rest of the internal apps → public apps → apps w
 Postgres → the GPU cutover → Nextcloud and Immich last, because they are the largest
 and matter most. One app at a time; the old copy keeps running until the new one is
 healthy. Some stacks are three years old and may be retired instead.
+
+Every app added or moved, at home or on the VPS, decides two things on the way in
+(owner, 2026-12-10), so neither is forgotten and filled in later:
+
+- **Does it sleep?** A rarely used app that starts within Sablier's two-minute timeout
+  and has no scheduled job that must run sleeps under Sablier (`agents/plans/sablier-wakeups.md`).
+- **Its uptime check,** on the side that watches it ("Uptime monitoring"). A sleeping app
+  gets a rare check, about every 12 hours, with a timeout longer than Sablier's, so the
+  monitor does not keep it awake.
 
 ### Later: a disk controller for TrueNAS
 

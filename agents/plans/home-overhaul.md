@@ -291,8 +291,9 @@ the one the owner keeps opening after about a month stays, and the same app runs
   Sablier's two minutes, so the monitor does not keep them awake (owner, 2026-12-10).
 - **Monitors from files,** not clicks: AutoKuma labels or Kener's API, so adding an app
   adds its check.
-- **Where the home instance runs** is open ("Open, for the owner"): not on `docker-1`,
-  whose failure it would then not report.
+- **The home instance runs on `proxy-1`** (owner, 2026-12-10; resized for it), not on `docker-1`,
+  whose failure it would then not report. Installed after the trial picks the app; until then the old
+  Uptime Kuma on the Portainer host watches home. Uptime Kuma's `slim` image (no built-in browser) fits.
 
 ### Databases
 
@@ -699,8 +700,6 @@ move before its public route exists.
 
 ## Open, for the owner
 
-- Where the home uptime monitor runs ("Uptime monitoring"): `proxy-1` or the Pi
-  (`oob-1`); not `docker-1`.
 - Where the Pigsty primary sits (after D1).
 - Which tailnet machines take the tailnet's DNS today, before override is turned on
   (B4b). The resolver itself is chosen: Technitium on the Pi and the VPS (2026-11-23).

@@ -76,12 +76,16 @@ These live in Authentik's database. Set through its API on 2026-11-10, with the 
   `apps/homeserver/artifact-keeper/NOTES.md`, "Sign-in"). Group `homelab-admins` (the owner's everyday account) makes its members admins in the apps that map groups to roles; it grants no access by itself.
 - **The API token** in OpenBao (`kv/general/authentik`, field `api`) expires; the one from 2026-11-10 had, and the
   owner replaced it on 2026-11-18. The same entry's field `domain` holds the public hostname, for code that needs it.
-- **Every user may use every app, unless an app is restricted** (owner, 2026-11-10: "give default users access to
-  all the apps since that was the point of SSO, unless I restrict some apps"). Authentik already works this way: an
-  application with no policy binding is open to every user. To restrict an app, bind a group (or a policy) to its
-  application; then only the bound group gets in. Restricted on 2026-11-20: `hermes-webui-1` (groups `hermes-webui-1`
-  and `homelab-admins`), `pgadmin` and `cloudbeaver` (`homelab-admins`, as database admin tools); see each app's
-  NOTES.md, "Sign-in".
+- **Who may use which app** (owner, 2026-12-10; replaces "every user may use every app" of 2026-11-10). Three
+  tiers:
+  - **Normal apps** (the ones people use: photos, media, files): every normal user, never an agent. Bind the
+    expression policy `everyone-but-agents` to the application (`not ak_is_group_member(request.user,
+    name="homelab-agents")`; tested 2026-12-10: denies `homelab-agent-1`, passes the owner). An application
+    with no binding at all is open to every user, agents included, so every application gets a binding.
+  - **Admin apps:** group `homelab-admins` only. So far: `hermes-webui-1` (plus group `hermes-webui-1`), `pgadmin`,
+    `cloudbeaver`, `kener`, `uptime-kuma`, `langfuse`, `artifact-keeper`, `cache-grafana` and the home routes'
+    applications; each app's NOTES.md, "Sign-in".
+  - **Agents** (group `homelab-agents`): only the admin apps the owner names, one binding each. So far: `kener`.
 - **Embedded outpost** (forward-auth, used by `cloudbeaver` only): its `authentik_host` is the public login domain, set
   on 2026-11-20. It was the tailnet-only admin hostname, and the outpost sends browsers to that host, so a sign-in
   there met an `akadmin` session and was refused by the group binding. `authentik_host_browser` did not change where

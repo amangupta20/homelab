@@ -1,0 +1,51 @@
+# Arcane's agent, read-only, on the hosts Ansible manages (proxy-1, cache-1, oob-1,
+# agent-1): they show in Arcane (apps/homeserver/arcane/) for logs and status, while
+# Ansible stays the only thing that deploys there. Temporary, until the central
+# monitoring is up (owner, 2026-12-12). Deployed by ansible/arcane-agent.yml.
+#
+# Read-only is enforced on the host, not in Arcane: the agent reaches Docker only
+# through the socket proxy, which passes GET and HEAD and refuses everything else
+# (start, stop, delete, exec, pulls). Both use the host's network, because the Pi's
+# Docker has no NAT for bridge networks (apps/homeserver/technitium/NOTES.md); the
+# proxy listens on loopback only, and the agent opens no port: it dials out to Arcane.
+name: arcane-agent
+
+services:
+  socket-proxy:
+    # Docker Hub through the LAN cache's mirror, pinned by digest (read 2026-12-12); the
+    # same proxy as the VPS's (apps/vps/sablier/).
+    image: wollomatic/socket-proxy:1.13.2@sha256:ff95d6ff6c27853005ef85eb8f4ab5923dc3d2f1e055f98fb6aeeaceec3fe848
+    restart: unless-stopped
+    read_only: true
+    # Nobody, in the host's docker group, so it can open the socket.
+    user: "65534:${DOCKER_GID:?}"
+    network_mode: host
+    command:
+      - -listenip=127.0.0.1
+      - -proxyport=2375
+      - -allowfrom=127.0.0.1
+      - -allowHEAD=.*
+      - -allowGET=.*
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  agent:
+    # Release v3.3.1, the manager's version, pinned by digest (ghcr.io, read 2026-12-12).
+    # GHCR is the LAN cache's ghcr remote, or ghcr.io itself on cache-1, which is the cache
+    # and does not pull through itself (ansible/inventory.yml, lan_cache_exempt).
+    image: ${GHCR:?}/getarcaneapp/agent:v3.3.1@sha256:1ff55ae55b2aebd1053004e5f792689c05e1b8d169fc9db53b5def932b3dbfb2
+    restart: unless-stopped
+    network_mode: host
+    depends_on: [socket-proxy]
+    environment:
+      DOCKER_HOST: tcp://127.0.0.1:2375
+      ARCANE_MANAGER_API_URL: "https://arcane.home.${ZONE:?}"
+      # One-use enrollment token; after enrolling, the agent keeps its own credentials in /app/data.
+      ARCANE_AGENT_TOKEN: "${ARCANE_AGENT_TOKEN:?}"
+      # WebSockets pass through the home proxy without the extra gRPC route.
+      ARCANE_AGENT_TRANSPORT: websocket
+    volumes:
+      - arcane-agent-data:/app/data
+
+volumes:
+  arcane-agent-data:

@@ -1,0 +1,82 @@
+# Arcane's agent, read-only, on the hosts Ansible manages (apps/homeserver/arcane-agent/):
+# they show in Arcane for logs and status, while Ansible stays the only deployer there.
+# Temporary, until the central monitoring is up (owner, 2026-12-12); then remove the
+# hosts from the `arcane_agents` group, run `docker compose down -v` in /opt/arcane-agent
+# on each, and delete their environments in Arcane.
+# Run from ansible/ after docker.yml (Arcane must be up):
+#   ansible-playbook arcane-agent.yml --check --diff      # read this first
+#   ansible-playbook arcane-agent.yml
+#
+# Each host gets a one-use enrollment token, made through Arcane's API with the agent's
+# key (kv/homelab/arcane, field api_key) and kept in OpenBao (kv/homelab/arcane-agents,
+# one field per host); after enrolling, the agent keeps its own credentials in its volume.
+- name: Arcane's read-only agent
+  hosts: arcane_agents
+  become: true
+  vars:
+    lab_zone: "{{ lookup('pipe', 'bao kv get -mount=kv -field=zone general/cloudflare') }}"
+    stack_dir: /opt/arcane-agent
+  tasks:
+    - name: An enrollment token for this host, made once and kept in OpenBao
+      ansible.builtin.shell: |
+        set -eo pipefail
+        if bao kv get -mount=kv -field={{ inventory_hostname }} homelab/arcane-agents >/dev/null 2>&1; then exit 0; fi
+        key=$(bao kv get -mount=kv -field=api_key homelab/arcane)
+        curl -fsS -H "X-Api-Key: $key" -H 'Content-Type: application/json' -X POST \
+          "https://arcane.home.{{ lab_zone }}/api/enrollment-tokens" -d '{"name":"{{ inventory_hostname }}","maxUses":1}' \
+          | python3 -c 'import sys,json; sys.stdout.write(json.load(sys.stdin)["data"]["token"])' > "$HOME/.arcane-token.$$"
+        if bao kv get -mount=kv homelab/arcane-agents >/dev/null 2>&1; then verb=patch; else verb=put; fi
+        bao kv $verb -mount=kv homelab/arcane-agents {{ inventory_hostname }}=- < "$HOME/.arcane-token.$$" >/dev/null
+        rm -f "$HOME/.arcane-token.$$"
+        echo created
+      args: { executable: /bin/bash }
+      delegate_to: localhost
+      become: false
+      throttle: 1
+      register: enrollment_token
+      changed_when: "'created' in enrollment_token.stdout"
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: The host's docker group
+      ansible.builtin.getent:
+        database: group
+        key: docker
+
+    - name: Stack folder
+      ansible.builtin.file:
+        path: "{{ stack_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Compose file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../apps/homeserver/arcane-agent/compose.yaml"
+        dest: "{{ stack_dir }}/compose.yaml"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: The zone, the docker group, the registry and the enrollment token
+      ansible.builtin.copy:
+        dest: "{{ stack_dir }}/.env"
+        content: |
+          ZONE={{ lab_zone }}
+          DOCKER_GID={{ ansible_facts.getent_group.docker[1] }}
+          GHCR={{ 'ghcr.io' if inventory_hostname in groups['lan_cache_exempt'] else '10.22.33.137/ghcr' }}
+          ARCANE_AGENT_TOKEN={{ lookup('pipe', 'bao kv get -mount=kv -field=' ~ inventory_hostname ~ ' homelab/arcane-agents') }}
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Start or update the agent
+      ansible.builtin.command:
+        cmd: docker compose up -d --remove-orphans
+        chdir: "{{ stack_dir }}"
+      register: agent_up
+      changed_when: agent_up.stderr is search('(Creat|Recreat|Start|Pull)(ed|ing)')
+      when: not ansible_check_mode

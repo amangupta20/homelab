@@ -33,6 +33,27 @@ unless a line says otherwise.
   (`/opt/stacks`), as the docs require, so relative paths in a project's Compose file
   mean the same to Arcane and to the Docker daemon.
 - **The image** comes through the LAN cache's ghcr remote, pinned by digest.
+
+## What step B3 showed (`agents/journal/2026-12-12-arcane-b3-checks.md`)
+
+- **Deploy from git:** a Git Sync reads one folder of this public repo without credentials
+  and runs `docker compose up` on change; polling, every 5 minutes for the probe.
+- **Secrets:** no OpenBao support. `ansible/docker.yml` reads each value from OpenBao and
+  writes it to Arcane as a secret global variable (list `arcane_secret_variables`); stacks
+  use it as `${KEY}`. Arcane keeps it encrypted in its database but also writes every
+  variable in plain text to `/opt/stacks/.env.global`, which is why `/opt/stacks` is
+  owner-only. It cannot read a secret back, so the task writes every value on every run.
+- **Volume backups:** encrypted rustic snapshots, here to `/srv/arcane/backups`; restore
+  stops the stack, replaces the volume's files and starts it again. They need a recovery
+  key, kept in OpenBao (`kv/homelab/arcane`, field `backup_recovery_key`); without it the
+  backups cannot be read.
+- **Helper images:** backups run in `ghcr.io/getarcaneapp/tools:latest` and
+  `ghcr.io/rustic-rs/rustic:v0.12.0`, which Arcane pulls itself straight from ghcr.io. It
+  prefers a local copy, so the playbook pulls both through the cache by digest and tags
+  them with those names. Check both on every Arcane upgrade.
+- **API traps:** several POST endpoints need a query `action` (`?action=generate` for the
+  recovery key, `?action=restore` for a volume restore, `?action=sync` for a sync); without
+  it they answer 400 "invalid action". The full API is at `/api/openapi.json`.
 - **Authentik's provider needs its grant types.** Created through the API without
   `grant_types`, the provider allowed none, and every sign-in came back "The request
   is otherwise malformed" (Authentik's log: "Invalid grant_type for provider"). Fixed

@@ -7,7 +7,8 @@ It replaces Portainer for the home (the owner's choice); step B3 of
 secret from OpenBao, and back up and restore a volume.
 
 **Status:** running on `docker-1`, deployed by `ansible/docker.yml`
-(`agents/journal/2026-12-12-deploy-arcane.md`). The step B3 checks are not done yet.
+(`agents/journal/2026-12-12-deploy-arcane.md`). Step B3's checks pass
+(`agents/journal/2026-12-12-arcane-b3-checks.md`); what they showed is in `NOTES.md`.
 
 - **Address:** `https://arcane.home.<zone>`, through the home proxy on `proxy-1`
   (`apps/homeserver/traefik/routes/arcane.yml.j2`). Port 3552 on `docker-1` is what the proxy reaches.
@@ -18,5 +19,6 @@ secret from OpenBao, and back up and restore a volume.
   projects in `/opt/stacks` on `docker-1`; volume backups in `/srv/arcane/backups`.
 - **Secrets:** `kv/homelab/arcane` (`encryption_key`, `oidc_client_secret`), written to
   `/opt/arcane/.env` (root only) by the playbook. Fields: `.env.example`.
-- **Backups:** none yet; B3 decides how Arcane's own data and the volumes it
-  manages are backed up.
+- **Backups:** Arcane's volume backups, encrypted, on `docker-1` only so far
+  (`/srv/arcane/backups`); the Garage copy is still to come. Its recovery key and
+  API key are in `kv/homelab/arcane`.

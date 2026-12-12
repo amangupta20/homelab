@@ -16,7 +16,7 @@ all:
           ansible_user: aman
           ansible_ssh_private_key_file: ~/.ssh/id_rsa
     # VMs on the XCP-ng host (ansible/xcpng.yml). All use the homelab VM key
-    # (kv/general/vm-ssh); cache-1, proxy-1 and agent-1 are built by OpenTofu (iac/).
+    # (kv/general/vm-ssh); cache-1, proxy-1, agent-1 and docker-1 are built by OpenTofu (iac/).
     xcpng:
       vars:
         ansible_ssh_private_key_file: ~/.ssh/homelab_vm
@@ -44,6 +44,9 @@ all:
         agent-1:
           ansible_host: 10.22.33.139
           ansible_user: debian
+        docker-1:
+          ansible_host: 10.22.33.140
+          ansible_user: debian
     # The LAN cache rule (ansible/README.md, "Adding a host"): every host in
     # `xcpng` is in exactly one of these two groups, checked by
     # .githooks/check-cache-clients.py on every commit and in CI.
@@ -53,6 +56,7 @@ all:
         xo-ce:
         proxy-1:
         agent-1:
+        docker-1:
     lan_cache_exempt:
       # Each with its reason.
       hosts:

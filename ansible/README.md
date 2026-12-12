@@ -55,6 +55,8 @@ When each playbook first ran, and what showed it worked: `NOTES.md`.
   TigerVNC and Xfce desktop that starts when someone connects to port 5901
   (`agents/journal/2026-11-22-agent-1-desktop-orca.md`); and the owner's fleet research toolchain
   (`agents/journal/2026-11-23-agent-1-fleet-toolchain.md`).
+- `docker.yml` — `docker-1` only: Docker and Compose from Debian
+  (`agents/journal/2026-12-12-build-docker-1.md`).
 
 ## Adding a host
 

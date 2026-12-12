@@ -51,6 +51,14 @@ unless a line says otherwise.
   `ghcr.io/rustic-rs/rustic:v0.12.0`, which Arcane pulls itself straight from ghcr.io. It
   prefers a local copy, so the playbook pulls both through the cache by digest and tags
   them with those names. Check both on every Arcane upgrade.
+- **Garage:** Dokploy's Garage key (copied to `kv/homelab/arcane`), prefix `arcane/` in bucket
+  `dockploy`. Volume backups land in `arcane-volume-backups/<id>/`, Arcane's own in
+  `arcane-system-recovery/`; both are plain rustic repositories that the recovery key opens
+  with the rustic CLI, without Arcane (tested 2026-12-12, `agents/journal/2026-12-12-backup-arcane.md`).
+  The system policy covers `docker-1` only (`selectionMode: allowlist`, the other values are
+  `all` and `blocklist`): the read-only hosts cannot run a backup. A volume policy needs
+  `volumeNames` even when empty, and Arcane refuses its own read-only fields
+  (`s3DestinationName`) when they are sent back.
 - **API traps:** several POST endpoints need a query `action` (`?action=generate` for the
   recovery key, `?action=restore` for a volume restore, `?action=sync` for a sync); without
   it they answer 400 "invalid action". The full API is at `/api/openapi.json`.

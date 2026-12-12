@@ -41,6 +41,11 @@ to test").
   backup of the `odysseus` service (project `Odyssues`) has failed (88 of 88
   in Dokploy's list). Read from
   Dokploy's backup list, recon 2026-10-26.
+- Arcane on `docker-1` (`apps/homeserver/arcane/`): nightly, encrypted rustic snapshots of every
+  volume on `docker-1` (02:30, containers stopped for the snapshot) and of Arcane itself (02:15),
+  each kept 14 times on `docker-1` (`/srv/arcane/backups`) and in Garage (`dockploy/arcane/`),
+  set by `ansible/docker.yml`. Tier 1 only. Restore of a volume tested from Garage on
+  `agent-1`; Arcane's own restore not yet (`agents/journal/2026-12-12-backup-arcane.md`).
 - OpenBao Raft snapshot: Dokploy Scheduled Task `openbao-raft-snapshot` (daily
   02:00 IST), streams Raft snapshot via OpenBao API (encrypted at rest by OpenBao's
   internal AES-256-GCM barrier keyring; source: OpenBao architecture / Raft storage docs),
@@ -96,6 +101,9 @@ plan: `agents/plans/offsite-backups.md`). OpenBao has both tiers in place.
   agent-1, and every table's row count matched live (`agents/journal/2026-12-05-restore-test-pigsty-b2.md`).
 - [x] OpenBao (Tier 2 Backblaze B2 offsite): Raft snapshot restore from Backblaze B2 into
   a fresh throwaway instance on the workstation (`agents/journal/2026-10-31-restore-test-openbao-b2.md`).
+- [x] Arcane volume backup (Tier 1 Garage S3): the probe's volume copied from Garage to
+  `agent-1`, opened with the recovery key from OpenBao, `rustic check --read-data` clean,
+  restored and compared with OpenBao (`agents/journal/2026-12-12-backup-arcane.md`).
 - [x] Uptime Kuma (Tier 1 Garage S3): Dokploy volume backup (`uptime-kuma-data`,
   container stopped during capture) restored from Garage into a scratch
   directory on `agent-1`; `PRAGMA integrity_check` passed and the admin user,

@@ -50,6 +50,14 @@ all:
     # The LAN cache rule (ansible/README.md, "Adding a host"): every host in
     # `xcpng` is in exactly one of these two groups, checked by
     # .githooks/check-cache-clients.py on every commit and in CI.
+    # Arcane's read-only agent (ansible/arcane-agent.yml): until the central monitoring
+    # is up (owner, 2026-12-12).
+    arcane_agents:
+      hosts:
+        proxy-1:
+        cache-1:
+        oob-1:
+        agent-1:
     lan_cache_clients:
       # apt and Docker through cache-1 (cache-client.yml).
       hosts:

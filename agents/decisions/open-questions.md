@@ -69,7 +69,11 @@ owner file, and is deleted from this list.
   Owner, 2026-11-14: Arcane, checked in step B3 of `agents/plans/home-overhaul.md`
   (git deploys, OpenBao secrets, volume backups). The item stays for the owner
   to close.
+  Agent's note, 2026-12-12, for the owner to close: step B3 passed all three
+  checks on Arcane 3.3.1 (`agents/journal/2026-12-12-arcane-b3-checks.md`).
 - Does the chosen manager read OpenBao natively?
+  Agent's note, 2026-12-12: no. Ansible reads OpenBao and writes the values into
+  Arcane's secret variables, so no sidecar is needed (`apps/homeserver/arcane/NOTES.md`).
 - Which of the three-year-old stacks are worth migrating, and which get retired?
 
 ## Remote VPS (Dokploy)

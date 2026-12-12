@@ -58,7 +58,8 @@ document says, and the read-only recon pass has not filled it in yet.
 | Jellyfin | Media server. Media on the TrueNAS share `home` (`Main/home/media`), config and cache on local disk; transcodes on the GPU. | gpu_docker | running — verified: SSH |
 | AdGuard Home | DNS ad blocker. Whether any device uses it is not checked. | adguard-docker | running — verified: Portainer API |
 | wg-easy | WireGuard server with a web UI. | portainer instance | running — verified: Portainer API; who uses it not checked |
-| Homepage, MySpeed | A start page, and a speed-test logger. | gpu_docker | running — verified: SSH |
+| Homepage | A start page. | gpu_docker | running — verified: SSH |
+| MySpeed | Hourly internet speed tests and their history; the first app moved to `docker-1` (`apps/homeserver/myspeed/`). Sign-in through Authentik. | docker-1 | running — verified: its API on `docker-1`, 302 to Authentik through the home proxy, data restore from Garage (`agents/journal/2026-12-13-move-myspeed.md`) |
 | Ollama | Local language-model runner, installed on the host, not in Docker. | gpu_docker | enabled as a service — verified: SSH |
 | OCI Borgmatic | Planned: run Borg backups on a cheap cloud VM. | — | design only — do not deploy yet |
 | Object storage lab | Experiment: S3-compatible storage (Garage/SeaweedFS) across two sites. | — | idea, not built |

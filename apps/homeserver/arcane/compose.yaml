@@ -1,0 +1,50 @@
+# Arcane, the home's container manager (agents/plans/home-overhaul.md, step B3), on
+# docker-1. Deployed by ansible/docker.yml, which writes .env (identifying values and
+# secrets, root-only) from OpenBao. Reached as arcane.home.<zone> through proxy-1;
+# sign-in only through Authentik (README.md, "Sign-in").
+name: arcane
+
+services:
+  arcane:
+    # Release v3.3.1 through the LAN cache's ghcr remote, pinned by digest (ghcr.io, read 2026-12-12).
+    image: 10.22.33.137/ghcr/getarcaneapp/manager:v3.3.1@sha256:b5cb7e1428f6a17a135c89374844c307daebba3029c366625e18723c15738f84
+    container_name: arcane
+    restart: unless-stopped
+    # Published on the LAN for proxy-1; Arcane itself requires sign-in.
+    ports:
+      - "3552:3552"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      # Projects live at the same path inside and outside, so Compose's relative
+      # paths resolve the same for Arcane and for Docker.
+      - /opt/stacks:/opt/stacks
+      - /srv/arcane/backups:/backups
+    environment:
+      ARCANE_APP_URL: "https://arcane.home.${ZONE:?}"
+      ARCANE_PROJECTS_DIRECTORY: /opt/stacks
+      ARCANE_ENCRYPTION_KEY: "hex:${ARCANE_ENCRYPTION_KEY:?}"
+      # Forwarded headers only from proxy-1 (lab/inventory/network.md).
+      ARCANE_TRUSTED_PROXIES: 10.22.33.138/32
+      PUID: "1000"
+      PGID: "1000"
+      # Sign-in only through Authentik: no built-in admin, no local passwords.
+      ARCANE_DEFAULT_ADMIN_DISABLED: "true"
+      ARCANE_AUTH_LOCAL_ENABLED: "false"
+      ARCANE_OIDC_ENABLED: "true"
+      ARCANE_OIDC_PROVIDER_NAME: Authentik
+      ARCANE_OIDC_ISSUER_URL: "https://${AUTHENTIK_HOST:?}/application/o/arcane"
+      ARCANE_OIDC_CLIENT_ID: arcane
+      ARCANE_OIDC_CLIENT_SECRET: "${ARCANE_OIDC_CLIENT_SECRET:?}"
+      ARCANE_OIDC_SCOPES: openid email profile
+      ARCANE_OIDC_GROUPS_CLAIM: groups
+      ARCANE_OIDC_ROLE_MAPPINGS: '[{"claimValue":"homelab-admins","roleId":"role_admin"}]'
+      ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER: "true"
+    healthcheck:
+      test: ["CMD", "/app/arcane", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  arcane-data:

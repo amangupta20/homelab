@@ -1,5 +1,5 @@
 # docker-1, the home VM for every app that does not need the GPU
-# (agents/plans/home-overhaul.md, step B2a): Docker and Compose, nothing else yet.
+# (agents/plans/home-overhaul.md, steps B2a and B3): Docker and Compose, then Arcane.
 # The NAS wait, the reconcile timer and the boot order come in step B2b, after
 # Arcane (step B3) shows what it can do itself.
 # Run from ansible/ after common.yml, xcpng.yml and cache-client.yml:
@@ -24,3 +24,48 @@
         name: docker
         state: started
         enabled: true
+
+    # Arcane, the container manager (apps/homeserver/arcane/; plan step B3). The zone,
+    # Authentik's address and Arcane's secrets come from OpenBao on this machine
+    # (kv/general/cloudflare field zone, kv/general/authentik field domain,
+    # kv/homelab/arcane) and are written to a root-only .env, never shown in the output.
+    - name: Arcane's stack folder, the projects folder and the backups folder
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.owner }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/arcane, owner: root, mode: "0755" }
+        - { path: /opt/stacks, owner: "1000", mode: "0755" }
+        - { path: /srv/arcane/backups, owner: "1000", mode: "0700" }
+
+    - name: Arcane's Compose file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../apps/homeserver/arcane/compose.yaml"
+        dest: /opt/arcane/compose.yaml
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Arcane's identifying values and secrets
+      ansible.builtin.copy:
+        dest: /opt/arcane/.env
+        content: |
+          ZONE={{ lookup('pipe', 'bao kv get -mount=kv -field=zone general/cloudflare') }}
+          AUTHENTIK_HOST={{ lookup('pipe', 'bao kv get -mount=kv -field=domain general/authentik') }}
+          ARCANE_ENCRYPTION_KEY={{ lookup('pipe', 'bao kv get -mount=kv -field=encryption_key homelab/arcane') }}
+          ARCANE_OIDC_CLIENT_SECRET={{ lookup('pipe', 'bao kv get -mount=kv -field=oidc_client_secret homelab/arcane') }}
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Start or update Arcane
+      ansible.builtin.command:
+        cmd: docker compose up -d --remove-orphans
+        chdir: /opt/arcane
+      register: arcane_up
+      changed_when: arcane_up.stderr is search('(Creat|Recreat|Start|Pull)(ed|ing)')
+      when: not ansible_check_mode

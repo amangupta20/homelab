@@ -13,5 +13,4 @@ Compose stacks on home machines. Ansible deploys each from this folder.
 
 The other home stacks still live only inside Portainer and move here one at a
 time (`agents/plans/home-overhaul.md`). Arcane deploys from this folder,
-starting with `arcane-probe`, since step B3 of that plan checked it
-(done 2026-12-12; the owner's choice).
+starting with `arcane-probe`, since step B3 of that plan checked it (the owner's choice).

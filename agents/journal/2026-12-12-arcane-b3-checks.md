@@ -28,3 +28,5 @@ None: only new things on a new VM; the probe's data is a test.
 - The backups are on `docker-1` only. This restore proves Arcane's mechanism, not a backup
   tier: an S3 destination in Garage, and a restore off the host, are still needed.
 - The probe syncs from this pull request's branch; switch it to `main` after the merge.
+
+**Follow-up, 2026-12-12:** after the merge the probe's Git Sync moved to `main`; a sync by hand deployed `ed7089c`.

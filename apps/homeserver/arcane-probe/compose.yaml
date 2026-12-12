@@ -1,0 +1,25 @@
+# A probe stack for testing Arcane (agents/plans/home-overhaul.md, steps B3 and B2b):
+# Arcane deploys it from this folder through a Git Sync. It proves three things
+# without exposing anything: the secret reached the container (only its SHA-256
+# is written), the volume keeps data (a tick a minute), and the volume restores.
+name: arcane-probe
+
+services:
+  probe:
+    # Docker Hub through the LAN cache's mirror, pinned by digest (read 2026-12-12).
+    image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+    restart: unless-stopped
+    environment:
+      # An Arcane global variable, filled from OpenBao (README.md).
+      PROBE_SECRET: "${PROBE_SECRET:?}"
+    command:
+      - sh
+      - -c
+      - |
+        printf %s "$$PROBE_SECRET" | sha256sum | cut -d' ' -f1 > /data/secret.sha256
+        while true; do date -u +%FT%TZ >> /data/ticks; sleep 60; done
+    volumes:
+      - probe-data:/data
+
+volumes:
+  probe-data:

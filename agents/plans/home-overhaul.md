@@ -14,8 +14,8 @@ recon, done 2026-11-14 (facts in `lab/inventory/` and `lab/systems/truenas.md`);
 2026-11-15, after a rerun of a replication that failed on a checksum error in `imp`
 (checked 2026-11-16); B4a phase 1, the home proxy, done 2026-11-18
 (`agents/journal/2026-11-18-build-proxy-1-traefik.md`); B4b, the resolvers, running; B2a,
-`docker-1`, done 2026-12-12 (`agents/journal/2026-12-12-build-docker-1.md`). Next: B3, Arcane
-(order revised 2026-11-23, see "B. Before the first internal app moves"). Replaces `agents/plans/migration.md`
+`docker-1`, done 2026-12-12 (`agents/journal/2026-12-12-build-docker-1.md`); B3, Arcane, done
+2026-12-12 (`agents/journal/2026-12-12-arcane-b3-checks.md`). Next: B2b (order revised 2026-11-23, see "B. Before the first internal app moves"). Replaces `agents/plans/migration.md`
 (owner, 2026-11-14).
 
 **Goal:** move every home workload to a setup where each app's data has one known
@@ -486,7 +486,11 @@ because other pages cite them.
      whole host, each bring a test container on NFS back without help.
 3. **Arcane**, on `docker-1` after 2a: deploy a test stack from git, give it a secret
    from OpenBao, back up and restore its local volume. — gate: all three work, or their
-   replacements are chosen.
+   replacements are chosen. **Done 2026-12-12**, all three in Arcane itself
+   (`agents/journal/2026-12-12-arcane-b3-checks.md`; how each works:
+   `apps/homeserver/arcane/NOTES.md`). Secrets go OpenBao → Ansible → Arcane's secret
+   variables, so no sidecar. Its volume backups stay on `docker-1` until an S3 destination
+   in Garage is added, before the pilot (B5) relies on them.
 4. **Internal names and the home proxy.** Split in two (owner, 2026-11-17), so the
    names and certificates do not depend on whichever DNS resolver is being tried:
    - **4a. Home proxy: Traefik** (owner, 2026-11-17), the one reverse proxy for

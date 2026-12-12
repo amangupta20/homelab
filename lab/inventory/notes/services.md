@@ -9,6 +9,8 @@ linked journal entries hold the detail.
   of 2026-11-14, through the Xen Orchestra, TrueNAS and Portainer APIs and SSH.
   Nextcloud AIO went down at 2026-11-13 22:56 UTC, read from its container's
   log in that recon.
+- Arcane: 2026-12-12, `docker ps` on `docker-1` and its home address
+  (`agents/journal/2026-12-12-deploy-arcane.md`).
 - Nextcloud AIO running again, home network only: 2026-12-10, `occ status` on
   `gpu_docker` (`agents/journal/2026-12-10-start-nextcloud-temporarily.md`).
 - Home network DHCP and DNS: 2026-11-13, over SSH on the router.

@@ -1,0 +1,15 @@
+# docker-1: Arcane, the container manager (apps/homeserver/arcane/). No forward-auth:
+# Arcane signs in through Authentik itself (OIDC, application `arcane`, members of
+# `homelab-admins` and `homelab-agents`). WebSockets pass through Traefik without extra settings.
+# Rendered by ansible/proxy.yml with the zone from OpenBao.
+http:
+  routers:
+    arcane:
+      rule: "Host(`arcane.home.{{ lab_zone }}`)"
+      entryPoints: [websecure]
+      service: arcane
+  services:
+    arcane:
+      loadBalancer:
+        servers:
+          - url: "http://{{ hostvars['docker-1'].ansible_host }}:3552"

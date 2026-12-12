@@ -249,6 +249,12 @@ Rules:
   give containers secrets from OpenBao and back up volumes; if it cannot read OpenBao,
   a sidecar writing `/run/secrets` does (`agents/decisions/open-questions.md`, "Container
   runtime").
+  **Arcane deploys only on the app VMs** (`docker-1`, later `gpu-1`; owner, 2026-12-12).
+  The hosts Arcane itself depends on (`proxy-1`, `oob-1`, `cache-1`, and `agent-1`) stay
+  deployed by Ansible: a bad change made through Arcane could cut it off from its own
+  fix. They show in Arcane read-only, through its agent behind a socket proxy that
+  refuses writes (`apps/homeserver/arcane-agent/`), until the central monitoring is up;
+  then those agents are removed (owner, 2026-12-12).
 - **Accepted risk:** TrueNAS and the Docker VMs share one physical host, so a
   hardware failure stops everything at home at once.
 - **TrueNAS does storage only:** Garage and the backup jobs stay on it; every other

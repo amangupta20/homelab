@@ -23,7 +23,9 @@ unless a line says otherwise.
   `/app/data/initial-admin-password`. **UNTESTED.** Put both back afterwards.
 - **No forward-auth in front:** Arcane does its own OIDC, and its agent tunnel and
   WebSockets would need exceptions. The Authentik application binding keeps it to
-  `homelab-admins`; the agent account is not bound (`apps/vps/authentik/NOTES.md`).
+  `homelab-admins` and, allowed by the owner on 2026-12-12, the agent group
+  `homelab-agents`; both map to Arcane's admin role. The agent signs in headlessly
+  once and keeps an API key in `kv/homelab/arcane`, field `api_key`.
 - **The encryption key** is 32 random bytes given as `hex:<64 hex characters>`, so
   Arcane uses it as the key itself instead of deriving one from a passphrase.
 - **Trusted proxies:** only `proxy-1`, so forwarded headers from anywhere else are ignored.

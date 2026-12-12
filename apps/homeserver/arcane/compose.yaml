@@ -38,7 +38,8 @@ services:
       ARCANE_OIDC_CLIENT_SECRET: "${ARCANE_OIDC_CLIENT_SECRET:?}"
       ARCANE_OIDC_SCOPES: openid email profile
       ARCANE_OIDC_GROUPS_CLAIM: groups
-      ARCANE_OIDC_ROLE_MAPPINGS: '[{"claimValue":"homelab-admins","roleId":"role_admin"}]'
+      # homelab-agents: the agent account, allowed here by the owner (2026-12-12).
+      ARCANE_OIDC_ROLE_MAPPINGS: '[{"claimValue":"homelab-admins","roleId":"role_admin"},{"claimValue":"homelab-agents","roleId":"role_admin"}]'
       ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER: "true"
     healthcheck:
       test: ["CMD", "/app/arcane", "health"]

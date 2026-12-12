@@ -24,6 +24,8 @@ is the Xen Orchestra root.
   `agents/journal/2026-11-18-build-proxy-1-traefik.md`).
 - `agent-vm.tf` — `agent-1`, the agent VM (`agents/plans/home-overhaul.md`, step B0;
   `agents/journal/2026-11-22-build-agent-1.md`).
+- `docker-vm.tf` — `docker-1`, the home Docker host for the non-GPU apps
+  (`agents/plans/home-overhaul.md`, step B2a; `agents/journal/2026-12-12-build-docker-1.md`).
 - `cloud-init/` — the first-boot user data (hostname, the homelab VM key from
   `kv/general/vm-ssh`) and the static network configuration every VM gets.
 - `backend.tf` — where the state lives, and its encryption.

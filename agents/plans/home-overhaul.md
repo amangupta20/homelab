@@ -13,8 +13,9 @@ tags:
 recon, done 2026-11-14 (facts in `lab/inventory/` and `lab/systems/truenas.md`); A3 done
 2026-11-15, after a rerun of a replication that failed on a checksum error in `imp`
 (checked 2026-11-16); B4a phase 1, the home proxy, done 2026-11-18
-(`agents/journal/2026-11-18-build-proxy-1-traefik.md`). Next: B2a, then B3 (order
-revised 2026-11-23, see "B. Before the first internal app moves"). Replaces `agents/plans/migration.md`
+(`agents/journal/2026-11-18-build-proxy-1-traefik.md`); B4b, the resolvers, running; B2a,
+`docker-1`, done 2026-12-12 (`agents/journal/2026-12-12-build-docker-1.md`). Next: B3, Arcane
+(order revised 2026-11-23, see "B. Before the first internal app moves"). Replaces `agents/plans/migration.md`
 (owner, 2026-11-14).
 
 **Goal:** move every home workload to a setup where each app's data has one known
@@ -223,7 +224,9 @@ Rules:
 
 - **`docker-1`** (new) for most apps, and **`gpu-1`** (new) for apps that need the
   GPU (Jellyfin transcoding, Immich machine learning, AI) and nothing else (owner,
-  2026-11-14). Both are built from this repo: OpenTofu for the VM,
+  2026-11-14; kept 2026-12-12, so `docker-1` keeps dynamic memory: a VM with a
+  passed-through GPU cannot boot below its static maximum, because Xen's
+  populate-on-demand and passthrough exclude each other). Both are built from this repo: OpenTofu for the VM,
   cloud-init for the first key, Ansible for the rest. Their local volumes are backed
   up per app; until each of those restores has been tested, `docker-1` also keeps a
   low-frequency Xen Orchestra delta backup. VM backups end once every app on a VM has
@@ -476,7 +479,8 @@ because other pages cite them.
 2. **`docker-1`**, split in two around B3 (owner, 2026-11-23):
    - **2a.** The VM from OpenTofu and the base Ansible playbooks (guest agent, LAN
      cache client) plus Docker, the way `proxy-1` and `agent-1` were built. — gate: a
-     second Ansible run changes nothing.
+     second Ansible run changes nothing. **Done 2026-12-12**
+     (`agents/journal/2026-12-12-build-docker-1.md`).
    - **2b.** After B3: the NAS wait, the reconcile timer (whatever B3 shows Arcane
      can do) and the boot order. — gate: rebooting TrueNAS, and cold-booting the
      whole host, each bring a test container on NFS back without help.

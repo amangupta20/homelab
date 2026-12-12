@@ -1,0 +1,26 @@
+# docker-1, the home VM for every app that does not need the GPU
+# (agents/plans/home-overhaul.md, step B2a): Docker and Compose, nothing else yet.
+# The NAS wait, the reconcile timer and the boot order come in step B2b, after
+# Arcane (step B3) shows what it can do itself.
+# Run from ansible/ after common.yml, xcpng.yml and cache-client.yml:
+#   ansible-playbook docker.yml --check --diff      # read this first
+#   ansible-playbook docker.yml
+#
+# Packages come through the LAN cache (cache-client.yml's mirror lists), images
+# through Docker's registry mirror that cache-client.yml writes.
+- name: docker-1
+  hosts: docker-1
+  become: true
+  tasks:
+    # Debian 13's own Docker and Compose, as on cache-1 and proxy-1.
+    - name: Install Docker and Compose from Debian
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose]
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Docker runs and starts at boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true

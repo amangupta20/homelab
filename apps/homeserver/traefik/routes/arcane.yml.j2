@@ -1,6 +1,6 @@
 # docker-1: Arcane, the container manager (apps/homeserver/arcane/). No forward-auth:
 # Arcane signs in through Authentik itself (OIDC, application `arcane`, members of
-# homelab-admins only). WebSockets pass through Traefik without extra settings.
+# `homelab-admins` and `homelab-agents`). WebSockets pass through Traefik without extra settings.
 # Rendered by ansible/proxy.yml with the zone from OpenBao.
 http:
   routers:

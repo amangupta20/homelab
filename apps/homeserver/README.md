@@ -12,5 +12,5 @@ Compose stacks on home machines. Ansible deploys each from this folder.
 | `technitium/` | the home's DNS resolver with ad and tracker blocking, on `oob-1` (the Raspberry Pi, not a VM) | `ansible/oob.yml` |
 
 The other home stacks still live only inside Portainer and move here one at a
-time (`agents/plans/home-overhaul.md`). Arcane will deploy from this folder,
-once step B3 of that plan has checked it (the owner's choice).
+time (`agents/plans/home-overhaul.md`). Arcane deploys from this folder,
+since step B3 of that plan checked it (done 2026-12-12; the owner's choice).

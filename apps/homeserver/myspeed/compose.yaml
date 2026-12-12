@@ -1,0 +1,20 @@
+# MySpeed: scheduled internet speed tests and their history (README.md). The first
+# app moved to docker-1 (agents/plans/home-overhaul.md, step B5, the pilot); Arcane
+# deploys it from this folder through a Git Sync.
+name: myspeed
+
+services:
+  myspeed:
+    # Release 1.0.9, the newest (GitHub, read 2026-12-13) and the one that ran on
+    # gpu_docker; Docker Hub through the LAN cache's mirror, pinned by digest.
+    image: germannewsmaker/myspeed:1.0.9@sha256:3a3e774b3f78d930a5a962d625b99bcb3d71730bfeb4a6b93e04fd38cfe7d9a9
+    restart: unless-stopped
+    # Published on the LAN for the home proxy on proxy-1.
+    ports:
+      - "5216:5216"
+    volumes:
+      - data:/myspeed/data
+
+volumes:
+  # Its settings and history (SQLite, storage.db), backed up nightly by Arcane.
+  data:

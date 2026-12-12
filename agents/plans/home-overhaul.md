@@ -646,7 +646,10 @@ because other pages cite them.
 5. **Pilot:** one small internal app whose data stays in local Docker volumes (see
    B1), end to end, then a new skill
    in `agents/skills/` (working name `migrate-a-home-app`) with the steps as they were done. — gate: the app
-   runs from `apps/homeserver/<app>/`, and its data restore has been tested.
+   runs from `apps/homeserver/<app>/`, and its data restore has been tested. **Done
+   2026-12-13 with MySpeed** (owner's pick; `agents/journal/2026-12-13-move-myspeed.md`,
+   `agents/skills/migrate-a-home-app/`). Homepage (or another dashboard) next, as the
+   skill's first test (owner, 2026-12-13).
 
 ### C. Before the first public app
 

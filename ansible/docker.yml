@@ -11,6 +11,13 @@
 - name: docker-1
   hosts: docker-1
   become: true
+  vars:
+    arcane_api: "https://arcane.home.{{ lookup('pipe', 'bao kv get -mount=kv -field=zone general/cloudflare') }}/api"
+    # Secrets for the stacks Arcane deploys: each is read from OpenBao on this machine and
+    # written to Arcane as a secret global variable, which Compose files use as ${KEY}.
+    # Arcane has no OpenBao integration of its own (apps/homeserver/arcane/NOTES.md).
+    arcane_secret_variables:
+      - { key: PROBE_SECRET, path: homelab/arcane, field: probe_secret }
   tasks:
     # Debian 13's own Docker and Compose, as on cache-1 and proxy-1.
     - name: Install Docker and Compose from Debian
@@ -38,7 +45,8 @@
         mode: "{{ item.mode }}"
       loop:
         - { path: /opt/arcane, owner: root, mode: "0755" }
-        - { path: /opt/stacks, owner: "1000", mode: "0755" }
+        # Owner only: Arcane writes secret global variables here in plain text (.env.global).
+        - { path: /opt/stacks, owner: "1000", mode: "0700" }
         - { path: /srv/arcane/backups, owner: "1000", mode: "0700" }
 
     - name: Arcane's Compose file
@@ -68,4 +76,63 @@
         chdir: /opt/arcane
       register: arcane_up
       changed_when: arcane_up.stderr is search('(Creat|Recreat|Start|Pull)(ed|ing)')
+      when: not ansible_check_mode
+
+    # Arcane runs its volume backups in helper containers it pulls itself, straight from
+    # ghcr.io and the tools image unpinned. It uses a local copy when one exists
+    # ("helper image strategy selected strategy=tools-local" in its log), so these are
+    # pulled through the LAN cache's ghcr remote, pinned by digest (read 2026-12-12 from
+    # the copies Arcane 3.3.1 first pulled), and tagged with the names Arcane looks for.
+    # Check both names and digests when Arcane is upgraded.
+    - name: Arcane's backup helper images, through the LAN cache
+      ansible.builtin.shell: |
+        set -e
+        want=$(docker image inspect --format '{{ '{{' }}.Id{{ '}}' }}' "{{ item.tag }}" 2>/dev/null || true)
+        docker pull -q "10.22.33.137/ghcr/{{ item.path }}@{{ item.digest }}" >/dev/null
+        have=$(docker image inspect --format '{{ '{{' }}.Id{{ '}}' }}' "10.22.33.137/ghcr/{{ item.path }}@{{ item.digest }}")
+        if [ "$want" != "$have" ]; then docker tag "$have" "{{ item.tag }}"; echo tagged; fi
+      loop:
+        - path: getarcaneapp/tools
+          digest: sha256:1f4661a98a960521347c43eabf964016d667eb9a64796ec54c43c688aebeedf7
+          tag: ghcr.io/getarcaneapp/tools:latest
+        - path: rustic-rs/rustic
+          digest: sha256:b357591d911ec72f14a8d9cf1382da4371f3c5829eb2075e23b27f1b6702c59f
+          tag: ghcr.io/rustic-rs/rustic:v0.12.0
+      register: helper_images
+      changed_when: "'tagged' in helper_images.stdout"
+      when: not ansible_check_mode
+
+    # Arcane cannot read a secret back, so it cannot tell whether one changed: every run
+    # writes each value again and reports no change. Runs on this machine, which holds
+    # the OpenBao token and the agent's Arcane API key (kv/homelab/arcane, field api_key).
+    - name: Arcane's variables as they are now
+      ansible.builtin.uri:
+        url: "{{ arcane_api }}/variables"
+        headers: { X-Api-Key: "{{ lookup('pipe', 'bao kv get -mount=kv -field=api_key homelab/arcane') }}" }
+      delegate_to: localhost
+      become: false
+      register: arcane_variables
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Secrets from OpenBao into Arcane's global variables
+      ansible.builtin.uri:
+        url: "{{ arcane_api }}/variables{{ ('/' ~ existing[0].id) if existing else '' }}"
+        method: "{{ 'PATCH' if existing else 'POST' }}"
+        headers: { X-Api-Key: "{{ lookup('pipe', 'bao kv get -mount=kv -field=api_key homelab/arcane') }}" }
+        body_format: json
+        body:
+          key: "{{ item.key }}"
+          value: "{{ lookup('pipe', 'bao kv get -mount=kv -field=' ~ item.field ~ ' ' ~ item.path) }}"
+          isSecret: true
+          allEnvironments: true
+          injectIntoContainers: false
+      vars:
+        existing: "{{ arcane_variables.json.data | selectattr('key', 'equalto', item.key) | list }}"
+      loop: "{{ arcane_secret_variables }}"
+      loop_control: { label: "{{ item.key }}" }
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      no_log: true
       when: not ansible_check_mode

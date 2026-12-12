@@ -31,3 +31,8 @@ unless a line says otherwise.
   (`/opt/stacks`), as the docs require, so relative paths in a project's Compose file
   mean the same to Arcane and to the Docker daemon.
 - **The image** comes through the LAN cache's ghcr remote, pinned by digest.
+- **Authentik's provider needs its grant types.** Created through the API without
+  `grant_types`, the provider allowed none, and every sign-in came back "The request
+  is otherwise malformed" (Authentik's log: "Invalid grant_type for provider"). Fixed
+  with `["authorization_code", "refresh_token"]`, as Kener's provider has. Set it on
+  any OAuth2 provider made through the API.

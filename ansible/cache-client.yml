@@ -22,7 +22,7 @@
     # "\t", so it is written as a YAML escape here and printed by name below.
     mirror_tab: "\t"
   tasks:
-    # Debian 13 cloud images (cache-1, proxy-1, agent-1) keep apt's Debian
+    # Debian 13 cloud images (cache-1, proxy-1, agent-1, docker-1) keep apt's Debian
     # sources in the deb822 file /etc/apt/sources.list.d/debian.sources; a VM
     # built from an older image (xo-ce) still has the one-line
     # /etc/apt/sources.list. Both read the same mirror lists in

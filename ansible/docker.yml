@@ -136,3 +136,97 @@
       changed_when: false
       no_log: true
       when: not ansible_check_mode
+
+    # Arcane's backups go to Garage as well as to /srv/arcane/backups (tier 1,
+    # lab/systems/backups.md). The key is Dokploy's Garage key, copied to
+    # kv/homelab/arcane (owner: reuse a key that works); Arcane's prefix in the bucket
+    # is arcane/. Created once: a changed key is updated in Arcane by hand.
+    - name: Arcane's backup destinations as they are now
+      ansible.builtin.uri:
+        url: "{{ arcane_api }}/backups/s3"
+        headers: { X-Api-Key: "{{ lookup('pipe', 'bao kv get -mount=kv -field=api_key homelab/arcane') }}" }
+      delegate_to: localhost
+      become: false
+      register: arcane_s3
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Garage as Arcane's S3 destination
+      ansible.builtin.uri:
+        url: "{{ arcane_api }}/backups/s3"
+        method: POST
+        headers: { X-Api-Key: "{{ lookup('pipe', 'bao kv get -mount=kv -field=api_key homelab/arcane') }}" }
+        body_format: json
+        body:
+          name: garage
+          endpoint: "10.22.33.160:30188"
+          useSsl: false
+          forcePathStyle: true
+          bucket: dockploy
+          prefix: arcane
+          region: garage
+          accessKeyId: "{{ lookup('pipe', 'bao kv get -mount=kv -field=garage_access_key_id homelab/arcane') }}"
+          secretAccessKey: "{{ lookup('pipe', 'bao kv get -mount=kv -field=garage_secret_access_key homelab/arcane') }}"
+      delegate_to: localhost
+      become: false
+      register: arcane_s3_created
+      changed_when: true
+      no_log: true
+      when:
+        - not ansible_check_mode
+        - (arcane_s3.json.data | default([]) | selectattr('name', 'equalto', 'garage') | list) == []
+
+    # Nightly, local and Garage, 14 restore points: every volume on docker-1, and
+    # Arcane's own database (docker-1 only: the read-only hosts cannot run a backup). Containers stop for the snapshot, so a database in a
+    # volume is not copied while it writes. Each policy is written only when it differs.
+    - name: The Garage destination's id
+      ansible.builtin.uri:
+        url: "{{ arcane_api }}/backups/s3"
+        headers: { X-Api-Key: "{{ lookup('pipe', 'bao kv get -mount=kv -field=api_key homelab/arcane') }}" }
+      delegate_to: localhost
+      become: false
+      register: arcane_s3_now
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Arcane's backup schedules
+      ansible.builtin.uri:
+        url: "{{ arcane_api }}/backups/{{ item.path }}"
+        headers: { X-Api-Key: "{{ lookup('pipe', 'bao kv get -mount=kv -field=api_key homelab/arcane') }}" }
+      loop:
+        - { path: volumes/config }
+        - { path: policies }
+      loop_control: { label: "{{ item.path }}" }
+      delegate_to: localhost
+      become: false
+      register: arcane_policies
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Nightly volume and system backups to local and Garage
+      ansible.builtin.uri:
+        url: "{{ arcane_api }}/backups/{{ item.path }}"
+        method: PUT
+        headers: { X-Api-Key: "{{ lookup('pipe', 'bao kv get -mount=kv -field=api_key homelab/arcane') }}" }
+        body_format: json
+        body:
+          # Only the id is kept from what Arcane returns: it refuses its own read-only fields.
+          policies: ["{{ ((current | first | default({})) | dict2items | selectattr('key', 'equalto', 'id') | items2dict) | combine(wanted) }}"]
+      vars:
+        garage_id: "{{ (arcane_s3_now.json.data | selectattr('name', 'equalto', 'garage') | first).id }}"
+        current: "{{ (arcane_policies.results | selectattr('item.path', 'equalto', item.path) | first).json.policies | default([]) }}"
+        wanted: "{{ item.policy | combine({'s3DestinationId': garage_id}) }}"
+      loop:
+        - path: volumes/config
+          policy: { enabled: true, schedule: "30 2 * * *", retentionCount: 14, localEnabled: true, s3Enabled: true,
+                    selectionMode: all, volumeNames: [], ignoreAnonymous: true, stopContainers: true }
+        - path: policies
+          policy: { enabled: true, schedule: "15 2 * * *", retentionCount: 14, localEnabled: true, s3Enabled: true,
+                    selectionMode: allowlist, environmentIds: ["0"] }
+      loop_control: { label: "{{ item.path }}" }
+      delegate_to: localhost
+      become: false
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - (current | length) != 1 or (current | first | dict2items | selectattr('key', 'in', wanted.keys()) | items2dict) != wanted

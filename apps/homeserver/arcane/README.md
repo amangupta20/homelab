@@ -19,6 +19,7 @@ secret from OpenBao, and back up and restore a volume.
   projects in `/opt/stacks` on `docker-1`; volume backups in `/srv/arcane/backups`.
 - **Secrets:** `kv/homelab/arcane` (`encryption_key`, `oidc_client_secret`), written to
   `/opt/arcane/.env` (root only) by the playbook. Fields: `.env.example`.
-- **Backups:** Arcane's volume backups, encrypted, on `docker-1` only so far
-  (`/srv/arcane/backups`); the Garage copy is still to come. Its recovery key and
-  API key are in `kv/homelab/arcane`.
+- **Backups:** nightly, encrypted: every volume on `docker-1`, and Arcane's own data, to
+  `/srv/arcane/backups` and Garage (`dockploy/arcane/`), 14 kept; set by
+  `ansible/docker.yml` (`lab/systems/backups.md`). The recovery key that opens them is in
+  `kv/homelab/arcane`; without it they cannot be read.

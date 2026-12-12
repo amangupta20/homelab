@@ -495,8 +495,9 @@ because other pages cite them.
    replacements are chosen. **Done 2026-12-12**, all three in Arcane itself
    (`agents/journal/2026-12-12-arcane-b3-checks.md`; how each works:
    `apps/homeserver/arcane/NOTES.md`). Secrets go OpenBao → Ansible → Arcane's secret
-   variables, so no sidecar. Its volume backups stay on `docker-1` until an S3 destination
-   in Garage is added, before the pilot (B5) relies on them.
+   variables, so no sidecar. Its volume backups go nightly to
+   `docker-1` and Garage since 2026-12-12, restore-tested from Garage off the host
+   (`agents/journal/2026-12-12-backup-arcane.md`).
 4. **Internal names and the home proxy.** Split in two (owner, 2026-11-17), so the
    names and certificates do not depend on whichever DNS resolver is being tried:
    - **4a. Home proxy: Traefik** (owner, 2026-11-17), the one reverse proxy for

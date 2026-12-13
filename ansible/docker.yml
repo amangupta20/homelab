@@ -18,6 +18,10 @@
     # Arcane has no OpenBao integration of its own (apps/homeserver/arcane/NOTES.md).
     arcane_secret_variables:
       - { key: PROBE_SECRET, path: homelab/arcane, field: probe_secret }
+      # The zone, so a stack can build its own address without it being in git.
+      - { key: LAB_ZONE, path: general/cloudflare, field: zone }
+      - { key: AIOSTREAMS_SECRET_KEY, path: homelab/aiostreams, field: secret_key }
+      - { key: AIOSTREAMS_AUTH, path: homelab/aiostreams, field: auth }
   tasks:
     # Debian 13's own Docker and Compose, as on cache-1 and proxy-1.
     - name: Install Docker and Compose from Debian

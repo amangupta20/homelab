@@ -23,6 +23,9 @@ services:
       HOMEPAGE_VAR_PORTAINER_KEY: "${HOMEPAGE_PORTAINER_KEY:?}"
       HOMEPAGE_VAR_TRUENAS_KEY: "${HOMEPAGE_TRUENAS_KEY:?}"
       HOMEPAGE_VAR_AUTHENTIK_KEY: "${HOMEPAGE_AUTHENTIK_KEY:?}"
+    # Technitium on oob-1 first: the router's resolver drops answers that point at tailnet
+    # addresses (rebind protection), so the tailnet-only VPS apps' status checks failed.
+    dns: [10.22.33.252, 10.22.33.1]
     depends_on: [socket-proxy]
     volumes:
       - config:/app/config

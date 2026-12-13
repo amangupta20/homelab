@@ -17,9 +17,21 @@ services:
       - -c
       - |
         printf %s "$$PROBE_SECRET" | sha256sum | cut -d' ' -f1 > /data/secret.sha256
-        while true; do date -u +%FT%TZ >> /data/ticks; sleep 60; done
+        while true; do date -u +%FT%TZ | tee -a /data/ticks >> /nfs/ticks; sleep 60; done
     volumes:
       - probe-data:/data
+      # Step B2b: the same ticks on NFS, to show the container survives TrueNAS rebooting
+      # and comes back after the host boots.
+      - probe-nfs:/nfs
 
 volumes:
   probe-data:
+  # TrueNAS's throwaway dataset imp/b2b-test, exported to docker-1 only. Docker mounts it
+  # when the container starts; `hard`, so a TrueNAS reboot pauses writes instead of
+  # failing them (agents/plans/home-overhaul.md, "Start-up waits for the NAS").
+  probe-nfs:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=10.22.33.160,nfsvers=4.2,hard
+      device: ":/mnt/imp/b2b-test"

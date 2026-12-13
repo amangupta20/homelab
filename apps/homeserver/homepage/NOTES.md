@@ -20,5 +20,15 @@ socket itself, and the config is a named volume filled from a private repo.
   `compose.yaml`); with the router alone, Kener, Uptime Kuma (VPS) and OpenBao showed down.
 - **A new forward-auth provider takes about a minute** to reach the home outpost; until
   then the address answers 400 instead of 302.
-- **Sleeping apps** (pgAdmin, CloudBeaver, Blinko) have no status check: a check would
-  wake them.
+- **Sleeping apps** (Langfuse, pgAdmin, CloudBeaver, Blinko; Sablier on the VPS) have no
+  status check: Homepage checks every 30 seconds while the page is open
+  (`src/components/services/site-monitor.jsx`, read 2026-12-13), with no per-service
+  interval, and each check would keep the app awake. Langfuse had one and stayed up.
+  Instead `sleeper-check` in this stack checks each once a day at 00:30 UTC (150 s
+  timeout, for the wake-up) and keeps the result in volume `sleeper-results`; the app's
+  widget and status dot read it (`http://sleeper-check:8080/<name>`: 200 when the last
+  check found it up, 503 otherwise). A new sleeping app goes in its `SLEEPERS`.
+  CloudBeaver is not in it: Authentik's forward-auth runs before Sablier on its route, so
+  a check without a sign-in reaches only Authentik (0.5 s, never woke it, 2026-12-13). The script sits in `command` as `python -c` because Arcane copies only
+  `compose.yaml` to the host and refused an inline `configs:` entry ("`file` is the sole
+  supported option", 2026-12-13).

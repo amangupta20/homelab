@@ -17,6 +17,8 @@ Homepage has one, a widget with the app's own numbers.
   Portainer's, TrueNAS's, Authentik's); Homepage calls the APIs from the server, so no
   key reaches the browser.
 - **Container status:** its own read-only socket proxy on `docker-1` (GET and HEAD only).
+- **Sleeping VPS apps:** checked once a day by the stack's `sleeper-check`, not by
+  Homepage, so the page never wakes them (`NOTES.md`).
 - **Data:** volume `homepage_config`, backed up nightly by Arcane (`lab/systems/backups.md`).
 - **Custom widgets:** for apps Homepage has no widget for, agents may build native ones in
   our own image (owner); none yet.

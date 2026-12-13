@@ -648,8 +648,11 @@ because other pages cite them.
    in `agents/skills/` (working name `migrate-a-home-app`) with the steps as they were done. — gate: the app
    runs from `apps/homeserver/<app>/`, and its data restore has been tested. **Done
    2026-12-13 with MySpeed** (owner's pick; `agents/journal/2026-12-13-move-myspeed.md`,
-   `agents/skills/migrate-a-home-app/`). Homepage (or another dashboard) next, as the
-   skill's first test (owner, 2026-12-13).
+   `agents/skills/migrate-a-home-app/`). **Start page:** Homepage (owner, 2026-12-13,
+   after a comparison by two research agents), built from scratch on `docker-1` with every
+   service in the inventory, its config kept out of this repo (owner); native widgets for
+   apps it lacks may be built by agents in our own image (owner). Running since
+   2026-12-13 (`agents/journal/2026-12-13-deploy-homepage.md`).
 
 ### C. Before the first public app
 

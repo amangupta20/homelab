@@ -22,6 +22,11 @@
       - { key: LAB_ZONE, path: general/cloudflare, field: zone }
       - { key: AIOSTREAMS_SECRET_KEY, path: homelab/aiostreams, field: secret_key }
       - { key: AIOSTREAMS_AUTH, path: homelab/aiostreams, field: auth }
+      # Homepage's widget keys: existing keys reused (apps/homeserver/homepage/README.md).
+      - { key: HOMEPAGE_ARCANE_KEY, path: homelab/arcane, field: api_key }
+      - { key: HOMEPAGE_PORTAINER_KEY, path: homelab/portainer, field: token }
+      - { key: HOMEPAGE_TRUENAS_KEY, path: homelab/truenas, field: api_key }
+      - { key: HOMEPAGE_AUTHENTIK_KEY, path: general/authentik, field: api }
   tasks:
     # Debian 13's own Docker and Compose, as on cache-1 and proxy-1.
     - name: Install Docker and Compose from Debian

@@ -1,0 +1,22 @@
+# docker-1: Homepage (apps/homeserver/homepage/), behind Authentik's forward-auth (members of
+# homelab-admins only; Authentik application `homepage-home`). Rendered by ansible/proxy.yml
+# with the zone from OpenBao. The `authentik` middleware and the `authentik-outpost`
+# service are defined in dashboard.yml.
+http:
+  routers:
+    homepage:
+      rule: "Host(`homepage.home.{{ lab_zone }}`)"
+      entryPoints: [websecure]
+      middlewares: [authentik@file]
+      service: homepage
+    # The outpost's own paths on this hostname: the sign-in callback and sign-out.
+    homepage-outpost:
+      rule: "Host(`homepage.home.{{ lab_zone }}`) && PathPrefix(`/outpost.goauthentik.io/`)"
+      priority: 100
+      entryPoints: [websecure]
+      service: authentik-outpost@file
+  services:
+    homepage:
+      loadBalancer:
+        servers:
+          - url: "http://{{ hostvars['docker-1'].ansible_host }}:3010"

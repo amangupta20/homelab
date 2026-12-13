@@ -22,3 +22,7 @@ None needed: a new app with no data, new variables and a new route; nothing exis
 ## Still open
 - Public address through Pangolin (plan step C1); every device reinstalls the add-on then.
 - Point the Git Sync at `main` after the merge.
+
+## Follow-up 2026-12-13
+
+The owner hit the config-creation rate limit twice from one address (tailnet clients all reach the LAN through the router); a restart cleared it, since the limit is kept in memory. Then, at the owner's request, `AIOSTREAMS_AUTH_REQUIRED` was locked on in `compose.yaml` and deployed from its branch: the status reports the instance protected, creating a config without the login answers 401, and the configure page redirects to the login. The owner's one existing config must be saved again to carry the new access key.

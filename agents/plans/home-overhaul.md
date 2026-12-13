@@ -236,7 +236,10 @@ Rules:
   start it. Rollback is the reverse. The old VM stays powered off until the owner is
   satisfied, then is deleted.
 - **Boot order in XCP-ng:** TrueNAS first, the Docker VMs after a delay; today no VM
-  has one.
+  has one. Not possible as planned (2026-12-13): on a single host, auto power-on starts
+  every flagged VM one at a time and ignores `order`, and a vApp, the supported way to
+  order VMs, is not started at host boot (XCP-ng forum, Vates staff tests; not checked
+  here). The NAS wait and the reconcile timer cover it instead.
 - **Start-up waits for the NAS instead of sleeping:** a systemd service that checks
   TrueNAS's NFS port until it answers (with a cap, about 15 minutes) runs before
   Docker; `hard` NFS mounts make running apps pause, not die, when TrueNAS reboots;
@@ -489,7 +492,14 @@ because other pages cite them.
      (`agents/journal/2026-12-12-build-docker-1.md`).
    - **2b.** After B3: the NAS wait, the reconcile timer (whatever B3 shows Arcane
      can do) and the boot order. — gate: rebooting TrueNAS, and cold-booting the
-     whole host, each bring a test container on NFS back without help.
+     whole host, each bring a test container on NFS back without help. **Progress
+     2026-12-13** (`agents/journal/2026-12-13-b2b-nas-start.md`): the NAS wait and the
+     reconcile timer run on `docker-1` (`ansible/docker.yml`); Docker itself does not
+     wait for the NAS, so apps on local volumes start at once (proposed, for the
+     owner's OK: the bullet below says the wait runs before Docker). Rebooting TrueNAS
+     passed; `docker-1` booting while the NAS was down passed (the probe ran again 7 s
+     after NFS answered). No boot order: XCP-ng's auto power-on ignores `order`.
+     Still open: the cold boot of the whole host, which needs the owner.
 3. **Arcane**, on `docker-1` after 2a: deploy a test stack from git, give it a secret
    from OpenBao, back up and restore its local volume. — gate: all three work, or their
    replacements are chosen. **Done 2026-12-12**, all three in Arcane itself

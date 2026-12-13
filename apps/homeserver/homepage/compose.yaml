@@ -1,0 +1,52 @@
+# Homepage: the one start page for every service, home and VPS, with live status and
+# widgets (README.md). Its config holds every address, so it is not in this repo: it
+# lives on docker-1 in the `config` volume, copied there from the owner's private repo.
+# Arcane deploys this stack from this folder.
+name: homepage
+
+services:
+  homepage:
+    # Release v2.10.0, the newest (GitHub, read 2026-12-13); ghcr.io through the LAN
+    # cache, pinned by digest.
+    image: 10.22.33.137/ghcr/gethomepage/homepage:v2.10.0@sha256:4bc3722255a9265326a963ec0897fd4281a3431f7506e0b4f72dd51187f2242f
+    restart: unless-stopped
+    # Published on the LAN for the home proxy on proxy-1.
+    ports:
+      - "3010:3000"
+    environment:
+      # Homepage answers only for this host name (its docs: required behind a proxy).
+      HOMEPAGE_ALLOWED_HOSTS: "homepage.home.${LAB_ZONE:?}"
+      # Widget keys, as {{HOMEPAGE_VAR_...}} in the config: Arcane global variables filled
+      # from OpenBao by ansible/docker.yml. Homepage calls the APIs from the server, so the
+      # keys never reach the browser. Existing keys, reused (README.md).
+      HOMEPAGE_VAR_ARCANE_KEY: "${HOMEPAGE_ARCANE_KEY:?}"
+      HOMEPAGE_VAR_PORTAINER_KEY: "${HOMEPAGE_PORTAINER_KEY:?}"
+      HOMEPAGE_VAR_TRUENAS_KEY: "${HOMEPAGE_TRUENAS_KEY:?}"
+      HOMEPAGE_VAR_AUTHENTIK_KEY: "${HOMEPAGE_AUTHENTIK_KEY:?}"
+    depends_on: [socket-proxy]
+    volumes:
+      - config:/app/config
+
+  # Read-only Docker for the container status on the page: the same proxy as the
+  # Arcane agents' (apps/homeserver/arcane-agent/), passing GET and HEAD only, and only
+  # to the homepage container on this stack's own network.
+  socket-proxy:
+    # Docker Hub through the LAN cache's mirror, pinned by digest (read 2026-12-12).
+    image: wollomatic/socket-proxy:1.13.2@sha256:ff95d6ff6c27853005ef85eb8f4ab5923dc3d2f1e055f98fb6aeeaceec3fe848
+    restart: unless-stopped
+    read_only: true
+    # Nobody, in docker-1's docker group (gid 104, Debian's package), to open the socket.
+    user: "65534:104"
+    command:
+      - -listenip=0.0.0.0
+      - -proxyport=2375
+      - -allowfrom=homepage
+      - -allowHEAD=.*
+      - -allowGET=.*
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  # settings.yaml, services.yaml, widgets.yaml, docker.yaml and the rest; backed up
+  # nightly by Arcane. The source of truth is the owner's private repo.
+  config:

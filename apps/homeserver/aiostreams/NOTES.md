@@ -19,9 +19,11 @@ the data is a named volume instead of `./data`.
   those as a variable locks it read-only in the dashboard (`.env.sample`).
 - **`SECRET_KEY` is for life.** Changing it makes every stored config unreadable. It is
   in OpenBao, and its Raft snapshots are backed up.
-- **Auth required is locked on.** With it, AIOStreams generates a config access key on
-  first start, keeps it in its database and embeds it in each config. A config made
-  before the switch has to be saved once again to carry the key. Rotating the key
+- **Auth required is off for now** (owner, 2026-12-13; `compose.yaml`): anyone who can
+  reach the configure page may create a config. Turn `AIOSTREAMS_AUTH_REQUIRED` back on
+  before AIOStreams goes public (step C1). When on, AIOStreams generates a config access
+  key on first start, keeps it in its database and embeds it in each config; a config
+  made while it was off has to be saved once again to carry the key. Rotating the key
   (`CONFIG_ACCESS_KEY`) breaks every config until each is saved again.
 - **A forgotten config password cannot be reset.** Saving a config to the operator
   account reopens it without the password (docs, "Saved configurations").

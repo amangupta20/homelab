@@ -1,0 +1,29 @@
+# AIOStreams: one Stremio add-on that gathers streams from many sources and debrid
+# services (README.md). Home network and tailnet only for now; public once Pangolin is up
+# (agents/plans/home-overhaul.md, step C1). Arcane deploys it from this folder.
+name: aiostreams
+
+services:
+  aiostreams:
+    # Release v2.39.1, the newest (GitHub, read 2026-12-13); ghcr.io through the LAN
+    # cache, pinned by digest.
+    image: 10.22.33.137/ghcr/viren070/aiostreams:v2.39.1@sha256:2ffa22fa1af4d259e5ee0c451afa48e7bfe7695d46ec73dfcfdc2bcac3b0371b
+    restart: unless-stopped
+    # Published on the LAN for the home proxy on proxy-1.
+    ports:
+      - "3000:3000"
+    environment:
+      # Arcane global variables, filled from OpenBao by ansible/docker.yml (README.md).
+      BASE_URL: "https://aiostreams.home.${LAB_ZONE:?}"
+      # Encrypts every stored config; can never change once set.
+      SECRET_KEY: "${AIOSTREAMS_SECRET_KEY:?}"
+      # The operator login for the dashboard and for creating configs.
+      AIOSTREAMS_AUTH: "${AIOSTREAMS_AUTH:?}"
+      DATABASE_URI: sqlite://./data/db.sqlite
+      LOG_FORMAT: json
+    volumes:
+      - data:/app/data
+
+volumes:
+  # Its database (configs, encrypted) and disk caches, backed up nightly by Arcane.
+  data:

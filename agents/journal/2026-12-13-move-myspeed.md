@@ -31,3 +31,7 @@ plus the old volume itself, untouched. Both kept until the restore below worked.
 ## Still open
 - Point the Git Sync at `main` after the merge.
 - Retiring the old container and volume on `gpu_docker`: the owner's call (plan step B1).
+
+## Follow-up 2026-12-13
+
+PR #177 merged; the Git Sync now follows `main` (`PATCH` on the sync, not `PUT`, which answers 404), synced at the merge commit without recreating the container.

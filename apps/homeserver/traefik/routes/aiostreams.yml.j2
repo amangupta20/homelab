@@ -1,0 +1,15 @@
+# docker-1: AIOStreams (apps/homeserver/aiostreams/). No forward-auth: Stremio fetches the
+# add-on's manifest and streams itself and cannot sign in through Authentik; AIOStreams has
+# its own operator login, and each config its own password. Rendered by ansible/proxy.yml
+# with the zone from OpenBao.
+http:
+  routers:
+    aiostreams:
+      rule: "Host(`aiostreams.home.{{ lab_zone }}`)"
+      entryPoints: [websecure]
+      service: aiostreams
+  services:
+    aiostreams:
+      loadBalancer:
+        servers:
+          - url: "http://{{ hostvars['docker-1'].ansible_host }}:3000"

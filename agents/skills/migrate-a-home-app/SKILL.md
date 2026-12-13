@@ -69,7 +69,7 @@ Authentik, the home proxy on `proxy-1`, and this repo.
    — expect: the same rows as before the move. Delete the scratch copy and key file.
 9. **Docs:** the app's row in `lab/inventory/services.md`, the plan, and
    `agents/journal/YYYY-MM-DD-move-<app>.md`, committed first and alone.
-10. **Merge, then point the Git Sync at `main`** (`PUT` the sync with `branch: main`)
+10. **Merge, then point the Git Sync at `main`** (`PATCH` the sync with `branch: main`; `PUT` answers 404)
     and sync once. — expect: the same commit as the merge, the container not recreated.
 
 ## Stop if

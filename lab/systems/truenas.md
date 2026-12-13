@@ -65,7 +65,8 @@ Read on 2026-11-14 through the TrueNAS API (`system/info`, `disk`, `pool`,
   `download`, `imp`, `aa` and `lala`; `norm` holds `crafty`, `minio`,
   `OS_ISO` and `VM_BACK`.
 - **Shares:** SMB shares `back` (`imp/back`), `norm` (`imp/norm`) and `home`
-  (`Main/home`). NFS is running with no shares.
+  (`Main/home`). One NFS share: `imp/b2b-test` (1 GiB quota), a throwaway for the Arcane
+  probe's reboot checks, exported to `docker-1` only (`agents/journal/2026-12-13-b2b-nas-start.md`).
 - **Snapshots:** daily at 19:00 — `imp/back` (recursive, kept 2 weeks),
   `Main/home` (recursive, kept 1 week), `imp/ioapp` (at 00:00, kept 2 weeks).
 - **Replication:** `imp/back` to `Main/repli`, after each snapshot. The

@@ -16,6 +16,8 @@
     # Secrets for the stacks Arcane deploys: each is read from OpenBao on this machine and
     # written to Arcane as a secret global variable, which Compose files use as ${KEY}.
     # Arcane has no OpenBao integration of its own (apps/homeserver/arcane/NOTES.md).
+    # TrueNAS, whose NFS port the NAS wait checks (lab/inventory/network.md).
+    nas_address: 10.22.33.160
     arcane_secret_variables:
       - { key: PROBE_SECRET, path: homelab/arcane, field: probe_secret }
       # The zone, so a stack can build its own address without it being in git.
@@ -40,6 +42,70 @@
         name: docker
         state: started
         enabled: true
+
+    # Start-up and the NAS (agents/plans/home-overhaul.md, step B2b). Apps on NFS use Docker
+    # NFS volumes, mounted when their container starts; if TrueNAS is not up yet, that start
+    # fails and Docker does not retry it. Docker itself does not wait for the NAS, so apps on
+    # local volumes start at once. Instead the reconcile script starts what failed: once,
+    # as soon as TrueNAS's NFS port answers (nas-wait, at most 15 minutes), and every five
+    # minutes after that (the timer).
+    - name: The reconcile script
+      ansible.builtin.copy:
+        src: files/docker-reconcile.sh
+        dest: /usr/local/sbin/docker-reconcile
+        mode: "0755"
+
+    - name: The NAS wait, the reconcile service and its timer
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/{{ item.name }}"
+        mode: "0644"
+        content: "{{ item.content }}"
+      loop:
+        - name: nas-wait.service
+          content: |
+            # Waits for TrueNAS's NFS port, then starts the containers that failed without it.
+            [Unit]
+            Description=Wait for TrueNAS's NFS, then start what failed without it
+            After=docker.service network-online.target
+            Wants=network-online.target
+            [Service]
+            Type=oneshot
+            RemainAfterExit=true
+            TimeoutStartSec=16min
+            ExecStart=/bin/sh -c 'for i in $(seq 1 180); do timeout 3 bash -c "</dev/tcp/{{ nas_address }}/2049" 2>/dev/null && exec /usr/local/sbin/docker-reconcile; sleep 5; done; echo "TrueNAS NFS not answering after 15 minutes"'
+            [Install]
+            WantedBy=multi-user.target
+        - name: docker-reconcile.service
+          content: |
+            [Unit]
+            Description=Start containers that Docker failed to start
+            After=docker.service
+            [Service]
+            Type=oneshot
+            ExecStart=/usr/local/sbin/docker-reconcile
+        - name: docker-reconcile.timer
+          content: |
+            [Unit]
+            Description=Every five minutes, start containers that Docker failed to start
+            [Timer]
+            OnBootSec=2min
+            OnUnitActiveSec=5min
+            [Install]
+            WantedBy=timers.target
+      loop_control: { label: "{{ item.name }}" }
+      register: nas_units
+
+    - name: Systemd reads the new units
+      ansible.builtin.systemd:
+        daemon_reload: true
+      when: nas_units.changed
+
+    - name: The NAS wait and the reconcile timer run at boot
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop: [nas-wait.service, docker-reconcile.timer]
 
     # Arcane, the container manager (apps/homeserver/arcane/; plan step B3). The zone,
     # Authentik's address and Arcane's secrets come from OpenBao on this machine

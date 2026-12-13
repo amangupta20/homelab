@@ -8,8 +8,9 @@ TorBox among them), filters and sorts them, and hands Stremio one list.
 - **Address:** `https://aiostreams.home.<zone>`, home network and tailnet only for now.
   Public once Pangolin is up (`agents/plans/home-overhaul.md`, step C1).
 - **Sign-in:** its own. The operator login (`AIOSTREAMS_AUTH`) opens the dashboard, and
-  the configure page too: only it may create or edit a config (`AIOSTREAMS_AUTH_REQUIRED`,
-  locked in `compose.yaml`). Each config also has its own password. No Authentik in front:
+  not the configure page: anyone who can reach it may create a config (the owner's
+  choice for now, to be revisited before it goes public; `compose.yaml`). Each
+  config has its own password. No Authentik in front:
   Stremio fetches the add-on itself and cannot sign in through it.
 - **Secrets:** OpenBao `kv/homelab/aiostreams`: `secret_key` (encrypts every stored
   config; it can never change) and `auth` (`owner:<password>`). `ansible/docker.yml`

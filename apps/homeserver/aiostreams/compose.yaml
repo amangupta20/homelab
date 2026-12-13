@@ -19,6 +19,10 @@ services:
       SECRET_KEY: "${AIOSTREAMS_SECRET_KEY:?}"
       # The operator login for the dashboard and for creating configs.
       AIOSTREAMS_AUTH: "${AIOSTREAMS_AUTH:?}"
+      # Only the operator login may create or edit a config (owner, 2026-12-13); set here
+      # so it cannot be turned off in the dashboard. AIOStreams then generates a config
+      # access key, keeps it in its database and checks it on every create, update and use.
+      AIOSTREAMS_AUTH_REQUIRED: "true"
       DATABASE_URI: sqlite://./data/db.sqlite
       LOG_FORMAT: json
     volumes:

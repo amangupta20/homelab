@@ -240,14 +240,14 @@ Rules:
   every flagged VM one at a time and ignores `order`, and a vApp, the supported way to
   order VMs, is not started at host boot (XCP-ng forum, Vates staff tests; not checked
   here). The NAS wait and the reconcile timer cover it instead.
-- **Start-up waits for the NAS instead of sleeping:** a systemd service that checks
-  TrueNAS's NFS port until it answers (with a cap, about 15 minutes) runs before
-  Docker; `hard` NFS mounts make running apps pause, not die, when TrueNAS reboots;
-  a timer runs `docker compose up -d` (or Arcane's equivalent) every few minutes to
-  start anything that failed to start; XCP-ng starts TrueNAS first. Apps on local
-  volumes start without waiting. **UNTESTED**; as far as known, Docker does not
-  retry a container whose NFS volume failed to mount at boot, which is why the timer
-  exists.
+- **Start-up waits for the NAS instead of sleeping:** Docker starts at once, so apps on
+  local volumes do not wait (owner, 2026-12-13). A container whose NFS volume cannot
+  mount fails to start, and Docker does not retry it; a systemd service that checks
+  TrueNAS's NFS port until it answers (cap about 15 minutes) then starts every container
+  with a restart policy and a start error, and a timer does the same every five minutes.
+  `hard` NFS mounts make running apps pause, not die, when TrueNAS reboots. No boot order
+  in XCP-ng (step 2b). Built and tested on `docker-1` (`ansible/docker.yml`,
+  `agents/journal/2026-12-13-b2b-nas-start.md`).
 - **Container manager:** Arcane (owner, 2026-11-14). B3 checks it can deploy from git,
   give containers secrets from OpenBao and back up volumes; if it cannot read OpenBao,
   a sidecar writing `/run/secrets` does (`agents/decisions/open-questions.md`, "Container
@@ -495,8 +495,7 @@ because other pages cite them.
      whole host, each bring a test container on NFS back without help. **Progress
      2026-12-13** (`agents/journal/2026-12-13-b2b-nas-start.md`): the NAS wait and the
      reconcile timer run on `docker-1` (`ansible/docker.yml`); Docker itself does not
-     wait for the NAS, so apps on local volumes start at once (proposed, for the
-     owner's OK: the bullet below says the wait runs before Docker). Rebooting TrueNAS
+     wait for the NAS, so apps on local volumes start at once (owner's OK, 2026-12-13). Rebooting TrueNAS
      passed; `docker-1` booting while the NAS was down passed (the probe ran again 7 s
      after NFS answered). No boot order: XCP-ng's auto power-on ignores `order`.
      Still open: the cold boot of the whole host, which needs the owner.

@@ -29,3 +29,21 @@ the data is a named volume instead of `./data`.
   account reopens it without the password (docs, "Saved configurations").
 - **`BASE_URL` is in each install link** Stremio gets. Going public changes it, so every
   device reinstalls the add-on then.
+
+## The Anime Sequels add-on
+
+- **What it lists:** sequels of anime the user completed on AniList, finished or airing,
+  that are on none of their lists (so not planned ones either), without music videos and
+  adult titles. The same rule as the "Sequels You Missed" row in the owner's desktop anime
+  app. AniList is asked again at most every 15 minutes, when the catalog is opened.
+- **The AniList user is in the URL**, so it is not in this repo, and the list must be public.
+- **Reachable only inside the stack.** AIOStreams fetches it over the stack's network, which
+  needs its setting "Allow private addresses" (`ALLOW_PRIVATE_URLS`), on by default in
+  v2.39.1. If that is turned off before AIOStreams goes public, an address the operator
+  sets in any setting stays allowed (its source, `private-addresses.ts`).
+- **Depends on** AniList's public API and the Anime Kitsu add-on (`anime-kitsu.strem.fun`),
+  which gives the Kitsu ids and episode lists. If either fails, the last catalog stays until
+  the container restarts.
+- **Tested** 2026-12-20 on `agent-1`, with this compose file and a throwaway config: the
+  catalog, metadata and episodes through AIOStreams's Stremio and Jellyfin addresses. The
+  first load took 4.4 s, later ones come from memory. Not tested: finding and playing a stream.

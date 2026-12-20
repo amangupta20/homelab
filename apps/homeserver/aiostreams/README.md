@@ -21,3 +21,7 @@ TorBox among them), filters and sorts them, and hands Stremio one list.
   (`lab/systems/backups.md`). A restore needs the secret key too.
 - **Settings:** everything beyond the four variables is set in its dashboard and
   stored in the database.
+- **Anime Sequels:** a small add-on of ours in the same stack (`anime-sequels` in
+  `compose.yaml`): one catalog, "Sequels You Missed", from a public AniList list. To use
+  it, open your config's Addons page, add a **Custom** add-on with the manifest URL
+  `http://anime-sequels:8080/<AniList user>/manifest.json`, and save (`NOTES.md`).

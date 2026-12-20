@@ -39,11 +39,13 @@ the data is a named volume instead of `./data`.
 - **The AniList user is in the URL**, so it is not in this repo, and the list must be public.
 - **Reachable only inside the stack.** AIOStreams fetches it over the stack's network, which
   needs its setting "Allow private addresses" (`ALLOW_PRIVATE_URLS`), on by default in
-  v2.39.1. If that is turned off before AIOStreams goes public, an address the operator
-  sets in any setting stays allowed (its source, `private-addresses.ts`).
+  v2.39.1. If that is turned off before AIOStreams goes public, this add-on's URL is refused:
+  it is set in a user config, and only addresses in a server setting or environment variable
+  stay allowed (its source, `private-addresses.ts`).
 - **Depends on** AniList's public API and the Anime Kitsu add-on (`anime-kitsu.strem.fun`),
-  which gives the Kitsu ids and episode lists. If either fails, the last catalog stays until
-  the container restarts.
+  which gives the Kitsu ids and episode lists. If AniList fails, the last catalog stays until
+  a refresh succeeds. If Kitsu fails, titles it has not resolved yet keep their AniList ids,
+  and episode lists do not load.
 - **Tested** 2026-12-20 on `agent-1`, with this compose file and a throwaway config: the
   catalog, metadata and episodes through AIOStreams's Stremio and Jellyfin addresses. The
   first load took 4.4 s, later ones come from memory. Not tested: finding and playing a stream.

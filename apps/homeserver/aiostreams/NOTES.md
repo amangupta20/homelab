@@ -25,6 +25,9 @@ the data is a named volume instead of `./data`.
   key on first start, keeps it in its database and embeds it in each config; a config
   made while it was off has to be saved once again to carry the key. Rotating the key
   (`CONFIG_ACCESS_KEY`) breaks every config until each is saved again.
+- **Sign-in limits are per address**, and every home and tailnet device comes from the
+  router's, so one person's mistakes lock out everyone. Raised to 30 tries in 5 minutes
+  (`compose.yaml`); the block is kept in memory, so a restart lifts it.
 - **A forgotten config password cannot be reset.** Saving a config to the operator
   account reopens it without the password (docs, "Saved configurations").
 - **`BASE_URL` is in each install link** Stremio gets. Going public changes it, so every

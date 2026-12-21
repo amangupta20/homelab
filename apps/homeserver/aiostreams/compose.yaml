@@ -22,6 +22,12 @@ services:
       # No AIOSTREAMS_AUTH_REQUIRED: anyone who reaches the configure page may create a
       # config (owner, 2026-12-13: one login is enough for now). Turn it back on before
       # AIOStreams goes public (step C1).
+      # Sign-in attempts per 5 minutes, per address (defaults 5 and 10). Every home and
+      # tailnet device reaches AIOStreams from the router's one address, so a few mistyped
+      # passwords locked everyone out (owner, 2026-12-21). The first covers the operator and
+      # config sign-ins, the second the app's.
+      LOGIN_RATE_LIMIT_MAX_REQUESTS: "30"
+      JELLYFIN_LOGIN_RATE_LIMIT_MAX_REQUESTS: "30"
       DATABASE_URI: sqlite://./data/db.sqlite
       LOG_FORMAT: json
     volumes:

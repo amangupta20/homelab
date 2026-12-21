@@ -14,9 +14,9 @@ the data is a named volume instead of `./data`.
 
 ## Quirks
 
-- **Two kinds of settings.** Only the bootstrap variables come from the environment;
-  everything else lives in the database and is edited in the dashboard. Setting one of
-  those as a variable locks it read-only in the dashboard (`.env.sample`).
+- **Two kinds of settings.** The bootstrap variables and the sign-in limits come from the
+  environment; everything else lives in the database and is edited in the dashboard.
+  Setting one of those as a variable locks it read-only in the dashboard (`.env.sample`).
 - **`SECRET_KEY` is for life.** Changing it makes every stored config unreadable. It is
   in OpenBao, and its Raft snapshots are backed up.
 - **Auth required is off for now** (owner, 2026-12-13; `compose.yaml`): anyone who can

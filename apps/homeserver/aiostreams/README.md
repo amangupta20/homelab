@@ -19,8 +19,9 @@ TorBox among them), filters and sorts them, and hands Stremio one list.
   key, including the debrid API keys inside them) and disk caches.
 - **Backups:** Arcane's nightly volume backup, to `docker-1` and Garage, 14 kept
   (`lab/systems/backups.md`). A restore needs the secret key too.
-- **Settings:** everything beyond the four variables is set in its dashboard and
-  stored in the database.
+- **Settings:** everything beyond the variables in `compose.yaml` is set in its
+  dashboard and stored in the database. The sign-in limits are set in `compose.yaml`,
+  so the dashboard shows them read-only (`NOTES.md`).
 - **Anime Sequels:** a small add-on of ours in the same stack (`anime-sequels` in
   `compose.yaml`): one catalog, "Sequels You Missed", from a public AniList list. To use
   it, open your config's Addons page, add a **Custom** add-on with the manifest URL

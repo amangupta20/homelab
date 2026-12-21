@@ -14,9 +14,9 @@ the data is a named volume instead of `./data`.
 
 ## Quirks
 
-- **Two kinds of settings.** Only the bootstrap variables come from the environment;
-  everything else lives in the database and is edited in the dashboard. Setting one of
-  those as a variable locks it read-only in the dashboard (`.env.sample`).
+- **Two kinds of settings.** The bootstrap variables and the sign-in limits come from the
+  environment; everything else lives in the database and is edited in the dashboard.
+  Setting one of those as a variable locks it read-only in the dashboard (`.env.sample`).
 - **`SECRET_KEY` is for life.** Changing it makes every stored config unreadable. It is
   in OpenBao, and its Raft snapshots are backed up.
 - **Auth required is off for now** (owner, 2026-12-13; `compose.yaml`): anyone who can
@@ -25,6 +25,9 @@ the data is a named volume instead of `./data`.
   key on first start, keeps it in its database and embeds it in each config; a config
   made while it was off has to be saved once again to carry the key. Rotating the key
   (`CONFIG_ACCESS_KEY`) breaks every config until each is saved again.
+- **Sign-in limits are per address**, and every home and tailnet device comes from the
+  router's, so one person's mistakes lock out everyone. Raised to 30 tries in 5 minutes
+  (`compose.yaml`); the block is kept in memory, so a restart lifts it.
 - **A forgotten config password cannot be reset.** Saving a config to the operator
   account reopens it without the password (docs, "Saved configurations").
 - **`BASE_URL` is in each install link** Stremio gets. Going public changes it, so every

@@ -1,0 +1,146 @@
+# Sure: the owner's personal finance app, tracking where the money goes (community fork of Maybe Finance).
+# Public, signed in through Authentik by OIDC; asleep when idle behind Sablier. Hermes reaches it over MCP.
+# Postgres is the shared cluster (pigsty-1) through pg-proxy; Redis holds Sidekiq's queues inside the stack.
+# Source of the shape and what differs: NOTES.md, "Derived from".
+
+x-sure-env: &sure-env
+  SELF_HOSTED: "true"
+  # Traefik ends TLS and redirects HTTP to HTTPS; the app trusts that and builds https:// links.
+  RAILS_FORCE_SSL: "false"
+  RAILS_ASSUME_SSL: "true"
+  APP_DOMAIN: "${SURE_DOMAIN:?}"
+  # Answers to its own domain only (DNS-rebinding protection); /up stays open for the health check.
+  ALLOWED_HOSTS: "${SURE_DOMAIN:?}"
+  # Through pg-proxy (apps/vps/pg-proxy/) to PgBouncer in session mode, which Rails' prepared statements need.
+  DB_HOST: pg-proxy
+  DB_PORT: "5432"
+  POSTGRES_USER: sure
+  POSTGRES_DB: sure
+  POSTGRES_PASSWORD: "${SURE_PG_PASSWORD:?}"
+  REDIS_URL: "redis://:${SURE_REDIS_PASSWORD:?}@redis:6379/1"
+  # Never change SECRET_KEY_BASE or the three keys after the first start: data encrypted with them becomes
+  # unreadable (Sure's docs/hosting/docker.md). All four are set, so nothing is derived.
+  SECRET_KEY_BASE: "${SURE_SECRET_KEY_BASE:?}"
+  ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: "${SURE_AR_PRIMARY_KEY:?}"
+  ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: "${SURE_AR_DETERMINISTIC_KEY:?}"
+  ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: "${SURE_AR_KEY_DERIVATION_SALT:?}"
+  # Sign-in through Authentik only. Who may sign in is the Authentik application's policy binding.
+  # A super-admin may still use a local password, as the way in if Authentik is down.
+  OIDC_ISSUER: "https://${AUTHENTIK_DOMAIN:?}/application/o/sure/"
+  OIDC_CLIENT_ID: "${SURE_OIDC_CLIENT_ID:?}"
+  OIDC_CLIENT_SECRET: "${SURE_OIDC_CLIENT_SECRET:?}"
+  OIDC_REDIRECT_URI: "https://${SURE_DOMAIN:?}/auth/openid_connect/callback"
+  OIDC_BUTTON_LABEL: "Sign in with Authentik"
+  AUTH_LOCAL_LOGIN_ENABLED: "false"
+  AUTH_LOCAL_ADMIN_OVERRIDE_ENABLED: "true"
+  AUTH_JIT_MODE: create_and_link
+  # The sign-up page is open to anyone unless this is `closed`, whatever AUTH_LOCAL_LOGIN_ENABLED says
+  # (RegistrationsController#ensure_signup_open). Accounts made through Authentik skip that check.
+  ONBOARDING_STATE: closed
+  # Hermes's MCP access: a static token, tied to one Sure user (Sure's docs/hosting/mcp.md).
+  MCP_API_TOKEN: "${SURE_MCP_API_TOKEN:?}"
+  MCP_USER_EMAIL: "${SURE_MCP_USER_EMAIL:?}"
+
+services:
+  web:
+    # Pinned, not `stable`. arm64 checked against ghcr.io's manifest list, 2026-12-25.
+    image: ghcr.io/we-promise/sure:2026.12.9
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment: *sure-env
+    volumes:
+      # Uploaded statements, attachments and logos. Everything else is in Postgres.
+      - sure-storage:/rails/storage
+    # No published port: Traefik is the only way in, through the router below.
+    expose:
+      - "3000"
+    healthcheck:
+      # From Dokploy's template: /up answers without the Host check, and the header keeps Rails from redirecting.
+      test: ["CMD", "curl", "-fsS", "-H", "X-Forwarded-Proto: https", "http://127.0.0.1:3000/up"]
+      interval: 30s
+      timeout: 20s
+      retries: 5
+      start_period: 120s
+      # Checks often while starting, so a wake is not held back by the 30 s interval.
+      start_interval: 5s
+    labels:
+      - sablier.enable=true
+      - sablier.group=sure
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      # Lets Traefik keep the route while the container is stopped, so a request can wake it.
+      - traefik.docker.allownonrunning=true
+      - traefik.http.services.sure.loadbalancer.server.port=3000
+      - traefik.http.routers.sure.rule=Host(`${SURE_DOMAIN:?}`)
+      - traefik.http.routers.sure.entrypoints=websecure
+      - traefik.http.routers.sure.tls.certresolver=letsencrypt
+      - traefik.http.routers.sure.middlewares=sure-sablier
+      - traefik.http.routers.sure.service=sure
+      - traefik.http.routers.sure-http.rule=Host(`${SURE_DOMAIN:?}`)
+      - traefik.http.routers.sure-http.entrypoints=web
+      - traefik.http.routers.sure-http.middlewares=sure-https
+      - traefik.http.routers.sure-http.service=sure
+      - traefik.http.middlewares.sure-https.redirectscheme.scheme=https
+      # Stops after 20 minutes without traffic, and starts on the next request (apps/vps/sablier/README.md).
+      - traefik.http.middlewares.sure-sablier.plugin.sablier.sablierUrl=http://sablier:10000
+      - traefik.http.middlewares.sure-sablier.plugin.sablier.group=sure
+      - traefik.http.middlewares.sure-sablier.plugin.sablier.sessionDuration=20m
+      - traefik.http.middlewares.sure-sablier.plugin.sablier.failOpen=true
+      - traefik.http.middlewares.sure-sablier.plugin.sablier.dialTimeout=2s
+      # Holds the request instead of showing a waiting page, so Hermes's MCP calls get real answers.
+      - traefik.http.middlewares.sure-sablier.plugin.sablier.blocking.timeout=2m
+    networks:
+      # dokploy-network for Traefik and pg-proxy; sure for Redis.
+      - dokploy-network
+      - sure
+
+  worker:
+    image: ghcr.io/we-promise/sure:2026.12.9
+    restart: unless-stopped
+    command: bundle exec sidekiq
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment: *sure-env
+    volumes:
+      - sure-storage:/rails/storage
+    # Sleeps with the app: its scheduled jobs (prices, sync) run only while Sure is awake (NOTES.md).
+    labels:
+      - sablier.enable=true
+      - sablier.group=sure
+    networks:
+      - dokploy-network
+      - sure
+
+  redis:
+    image: docker.io/redis:7.4.7
+    restart: unless-stopped
+    # Sidekiq's queues; noeviction because evicted keys are lost jobs.
+    command: >
+      --requirepass ${SURE_REDIS_PASSWORD:?}
+      --maxmemory-policy noeviction
+    environment:
+      REDIS_PASSWORD: "${SURE_REDIS_PASSWORD:?}"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    labels:
+      - sablier.enable=true
+      - sablier.group=sure
+    networks:
+      - sure
+
+volumes:
+  sure-storage:
+  redis-data:
+
+networks:
+  dokploy-network:
+    external: true
+  sure:

@@ -27,7 +27,8 @@
 
 Authentik: an OAuth2/OpenID provider and an application with slug `sure`, redirect URI
 `https://sure.app.<zone>/auth/openid_connect/callback`, scopes `openid email profile`, bound to the owner's
-group only. Sign-up is closed (`ONBOARDING_STATE=closed`): Sure's sign-up page checks only that setting, not
+group only. The first account Sure makes is super-admin by itself (seen 2026-12-25), so no console step was
+needed. Sign-up is closed (`ONBOARDING_STATE=closed`): Sure's sign-up page checks only that setting, not
 `AUTH_LOCAL_LOGIN_ENABLED` (`app/controllers/registrations_controller.rb`, `main`, 2026-12-25), and an account
 made through Authentik skips it (`oidc_accounts_controller.rb`). The first sign-in creates the owner's account (`AUTH_JIT_MODE=create_and_link`); then make it
 super-admin in a Rails console (`User.find_by(email: ...).update!(role: :super_admin)`, `docs/hosting/oidc.md`
@@ -40,6 +41,17 @@ super-admin in a Rails console (`User.find_by(email: ...).update!(role: :super_a
   (`Setting.securities_providers = "yahoo_finance,mfapi"`, `Setting.exchange_rate_provider = "yahoo_finance"`); also
   in Settings → Self-hosting.
 - AI chat stays off.
+
+## Hermes
+
+Hermes (`hermes-agent` on the VPS) has an MCP server `sure` in its `config.yaml`: the public `/mcp` URL, so a call
+wakes Sure through Sablier, `connect_timeout: 150` for that wake, and `Authorization: Bearer ${MCP_SURE_API_KEY}`,
+with the token in Hermes's own `.env` (same value as `kv/dokploy/sure`, `mcp_api_token`). Written with Hermes's
+`_save_bearer_auth_token` and `_save_mcp_server` (`hermes_cli/mcp_config.py`), as `hermes mcp add --auth header`
+does. Do not print `_get_mcp_servers()`: it returns the headers with the token filled in. `hermes mcp test sure`
+lists the tools; a running Hermes picks them up after `/reload-mcp` or in a new session.
+
+To rotate the token: a new value in `kv/dokploy/sure` and in Hermes's `.env`, then redeploy Sure in Dokploy.
 
 ## Monitors
 

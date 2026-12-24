@@ -160,7 +160,7 @@ services:
       # 06:00 India time.
       CHECK_AT: "00:30"
       SLEEPERS: >-
-        langfuse=https://langfuse.app.${LAB_ZONE:?}/api/public/health,blinko=https://blinko.app.${LAB_ZONE:?}/,pgadmin=https://pgadmin.${LAB_ZONE:?}/
+        langfuse=https://langfuse.app.${LAB_ZONE:?}/api/public/health,blinko=https://blinko.app.${LAB_ZONE:?}/,pgadmin=https://pgadmin.${LAB_ZONE:?}/,sure=https://sure.app.${LAB_ZONE:?}/up
     volumes:
       - sleeper-results:/data
 

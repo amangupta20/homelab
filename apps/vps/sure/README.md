@@ -1,6 +1,6 @@
 # Sure
 
-**Status:** being deployed. The owner's personal finance app:
+**Status:** running (`agents/journal/2026-12-25-deploy-sure.md`); the owner's first sign-in is still to come. The owner's personal finance app:
 where the money goes, accounts, and investments with Indian mutual-fund prices (MFAPI.in). Community fork of
 Maybe Finance. Picked over Firefly III, Actual Budget and ezBookkeeping after a side-by-side trial with dummy
 data (owner's choice). Hermes adds and reads transactions over Sure's built-in MCP endpoint.

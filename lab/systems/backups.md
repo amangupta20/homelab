@@ -110,6 +110,9 @@ plan: `agents/plans/offsite-backups.md`). OpenBao has both tiers in place.
   two notification channels, and four monitors matched
   (`agents/journal/2026-12-08-deploy-uptime-kuma.md`).
 
+- [x] Sure's uploads (Tier 1 Garage S3): Dokploy volume backup of `sure-storage` with a probe file, pulled from
+  Garage to `agent-1` and unpacked; the probe matched (`agents/journal/2026-12-25-deploy-sure.md`).
+
 ## Still to test
 
 - [ ] TrueNAS: wipe-and-reimport from backup (clean-import test)

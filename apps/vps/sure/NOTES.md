@@ -1,0 +1,58 @@
+# Sure — notes
+
+## Derived from
+
+| Source | Version read | Taken |
+|---|---|---|
+| `we-promise/sure` `compose.example.yml` | `main`, 2026-12-25 | web + Sidekiq worker + Redis, `/rails/storage`, the Rails environment, `SECRET_KEY_BASE` and the three encryption keys |
+| `we-promise/sure` `docs/hosting/docker.md` | `main`, 2026-12-25 | `RAILS_ASSUME_SSL` behind a TLS proxy, `APP_DOMAIN` and `ALLOWED_HOSTS`, `/up` exempt from the Host check |
+| `we-promise/sure` `docs/hosting/oidc.md` | `main`, 2026-12-25 | `OIDC_*`, `AUTH_LOCAL_LOGIN_ENABLED=false` with `AUTH_LOCAL_ADMIN_OVERRIDE_ENABLED=true` (its example 4.3) |
+| `we-promise/sure` `docs/hosting/mcp.md` | `main`, 2026-12-25 | `/mcp` endpoint, `MCP_API_TOKEN` + `MCP_USER_EMAIL` |
+| Dokploy template `blueprints/sure/docker-compose.yml` | `main`, 2026-12-25 | the `/up` health check with `X-Forwarded-Proto: https` |
+| `ghcr.io/we-promise/sure` | `2026.12.9` (stable, released 2026-12-10) | amd64 and arm64 in the manifest list |
+
+## Choices that differ from the sources
+
+- **Postgres on the shared cluster**, not a `db` service in the stack (and no `db-version-check`): backups,
+  monitoring and restores come from Pigsty, and only the app sleeps under Sablier. Session pooling in PgBouncer,
+  because Rails uses prepared statements. `pgcrypto` is a trusted extension, so the database owner creates it
+  during the first migration.
+- **Redis with a password and `noeviction`**, on a network of its own (as Langfuse's).
+- **No `dns:` override.** Upstream pins public DNS servers for an IPv6 problem reaching Yahoo Finance; not seen here yet.
+- **Sure's own backup services are left out**: Pigsty backs up Postgres, and Dokploy backs up `sure-storage`.
+- **AI features off** (no `OPENAI_*`): Hermes is the owner's assistant.
+- **Traefik labels in the compose file** instead of a Dokploy domain, so the Sablier middleware is in code (as Langfuse).
+
+## Sign-in
+
+Authentik: an OAuth2/OpenID provider and an application with slug `sure`, redirect URI
+`https://sure.app.<zone>/auth/openid_connect/callback`, scopes `openid email profile`, bound to the owner's
+group only. Sign-up is closed (`ONBOARDING_STATE=closed`): Sure's sign-up page checks only that setting, not
+`AUTH_LOCAL_LOGIN_ENABLED` (`app/controllers/registrations_controller.rb`, `main`, 2026-12-25), and an account
+made through Authentik skips it (`oidc_accounts_controller.rb`). The first sign-in creates the owner's account (`AUTH_JIT_MODE=create_and_link`); then make it
+super-admin in a Rails console (`User.find_by(email: ...).update!(role: :super_admin)`, `docs/hosting/oidc.md`
+§3.5), which also allows the local-password fallback.
+
+## Settings made in the app (not in code)
+
+- Settings → Self-hosting: securities providers `yahoo_finance` and `mfapi` (Indian mutual-fund NAVs).
+- AI chat stays off.
+
+## Backups
+
+- Postgres: Pigsty's `pg-backup` schedule covers the `sure` database like the others.
+- `sure-storage`: a Dokploy volume backup to the Garage destination, outside the 00:00 UTC minute
+  when every other Dokploy backup runs.
+
+## Deploying
+
+1. **Pigsty:** `pg_user_sure` in `kv/general/pigsty` (same value as `kv/dokploy/sure` `pg_password`); the `sure`
+   role and database in `ansible/pigsty/pigsty.yml.template`; `sure` in `dbuser_owner`'s roles. Run
+   `ansible/pigsty/render.sh`, then on `pigsty-1`: `bin/pgsql-user pg-meta sure`, `bin/pgsql-db pg-meta sure`,
+   `bin/pgsql-user pg-meta dbuser_owner`.
+2. **OpenBao:** every field of `.env.example` at `kv/dokploy/sure`.
+3. **Authentik:** the provider and application above.
+4. **Dokploy:** a Compose service from this repo's `main`, path `apps/vps/sure/compose.yaml`, auto-deploy off,
+   no Dokploy domain, environment as `${{vault.<provider>.dokploy/sure:<field>}}`.
+5. **After the first start:** sign in, make the account super-admin, set the providers above, add the monitors
+   and Homepage entry, and run the volume backup once.

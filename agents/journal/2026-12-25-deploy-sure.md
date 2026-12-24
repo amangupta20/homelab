@@ -31,3 +31,10 @@ Before the Pigsty change: the newest pgBackRest backup of `pg-meta`, incremental
 - The owner's first sign-in through Authentik, then super-admin from a Rails console (NOTES, "Sign-in"). UNTESTED.
 - Hermes over MCP: waits for that account, since the static token acts as `mcp_user_email`.
 - The first scheduled runs: volume backup 01:10, Kener 05:15, Uptime Kuma 09:22 (UTC).
+
+## Follow-up
+
+The owner signed in through Authentik; the account came up as super-admin by itself. Then
+`DRY_RUN=false bin/rails security:backfill_encryption` (0 failures; its start-up warning gone) and Hermes's MCP server
+`sure` (NOTES, "Hermes"). A read-back printed the first token into this session's output, so it was rotated at once
+(OpenBao, Hermes, Sure redeployed): the old one now gets 401, the new 200, and `hermes mcp test sure` lists the tools.

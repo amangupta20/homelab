@@ -35,14 +35,25 @@ super-admin in a Rails console (`User.find_by(email: ...).update!(role: :super_a
 
 ## Settings made in the app (not in code)
 
-- Settings → Self-hosting: securities providers `yahoo_finance` and `mfapi` (Indian mutual-fund NAVs).
+- Securities providers `yahoo_finance,mfapi` (Indian mutual-fund NAVs) and exchange rates from `yahoo_finance`:
+  the default was Twelve Data, which needs a key. Set 2026-12-25 with `bin/rails runner` in the web container
+  (`Setting.securities_providers = "yahoo_finance,mfapi"`, `Setting.exchange_rate_provider = "yahoo_finance"`); also
+  in Settings → Self-hosting.
 - AI chat stays off.
+
+## Monitors
+
+Kener `sure` and Uptime Kuma `Sure` check `https://sure.app.<zone>/up` twice a day, 150 s timeout, in Sure's slots
+(`apps/vps/sablier/NOTES.md`, "Scheduled wakes"). Homepage reads the `sleeper-check` (`sure` in its `SLEEPERS`).
 
 ## Backups
 
 - Postgres: Pigsty's `pg-backup` schedule covers the `sure` database like the others.
-- `sure-storage`: a Dokploy volume backup to the Garage destination, outside the 00:00 UTC minute
-  when every other Dokploy backup runs.
+- `sure-storage`: Dokploy volume backup `sure-storage-backup` to the Garage destination, `10 1 * * *` UTC (outside
+  the 00:00 minute when every other Dokploy backup runs), 14 kept, **`turnOff: false`**: stopping the app for the
+  capture would wake it, and the volume holds only uploaded files. Dokploy writes it to
+  `dockploy/sure-skzavb_web/sure/` in Garage (`<app name>_<service>/<prefix>/`), not under the prefix alone.
+  Restore tested 2026-12-25 from Garage on agent-1 (`agents/journal/2026-12-25-deploy-sure.md`).
 
 ## Deploying
 
@@ -54,5 +65,7 @@ super-admin in a Rails console (`User.find_by(email: ...).update!(role: :super_a
 3. **Authentik:** the provider and application above.
 4. **Dokploy:** a Compose service from this repo's `main`, path `apps/vps/sure/compose.yaml`, auto-deploy off,
    no Dokploy domain, environment as `${{vault.<provider>.dokploy/sure:<field>}}`.
+   A new Dokploy project must also be added to the `openbao` provider's assignments (`lab/systems/openbao.md`), or
+   the deploy fails right after the clone.
 5. **After the first start:** sign in, make the account super-admin, set the providers above, add the monitors
    and Homepage entry, and run the volume backup once.

@@ -144,12 +144,14 @@ check passed (Kener's `monitoring_data` and Dokploy's schedules, read 2026-12-25
 |---|---|---|
 | 23:50 | Dokploy schedule `docker-cleanup` (05:20 IST, `NOTES.md`) | nothing |
 | 00:00 | every Dokploy volume and database backup | the containers they stop and start |
-| 00:30 | Homepage's `sleeper-check` on `docker-1`, one app after another (`apps/homeserver/homepage/NOTES.md`) | Blinko, Langfuse |
+| 00:30 | Homepage's `sleeper-check` on `docker-1`, one app after another (`apps/homeserver/homepage/NOTES.md`) | Blinko, Langfuse, Sure |
+| 01:10 | Dokploy volume backup of `sure-storage` (`apps/vps/sure/NOTES.md`, "Backups") | nothing: it does not stop Sure |
 | 02:15, 14:15 | Kener `blinko` | Blinko |
 | 03:45, 15:45 | Kener `langfuse` | Langfuse |
-| 05:15, 17:15 | free, kept for the next sleeping app | — |
+| 05:15, 17:15 | Kener `sure` | Sure |
 | 07:22, 19:22 | Uptime Kuma `Blinko` | Blinko |
 | 08:22, 20:22 | Uptime Kuma `Langfuse` | Langfuse |
+| 09:22, 21:22 | Uptime Kuma `Sure` | Sure |
 | 22:30 | Dokploy schedule `hermes-stack-update` (04:00 IST) | nothing |
 
 Kener takes a cron, so its slots are exact. Uptime Kuma only takes an interval, counted from when the monitor last

@@ -20,7 +20,7 @@ Daily Dokploy volume backup (`0 0 * * *`, `turnOff: true`, 14 retained) to Garag
 - **Critical (ntfy + Resend email, after 10 minutes down):** `Authentik`, `OpenBao`, `ntfy`, `pg-proxy` (TCP `pg-proxy:5432`;
   Postgres itself is watched by Pigsty's alerts), and `Home (proxy-1 egress)` (TCP `10.22.33.138:8888`).
 - **Standard (ntfy only, 60 s, after 5 minutes down):** `Technitium DNS (VPS)`, `Dokploy`, `Hermes WebUI`, `Sablier` (`http://sablier:10000/health`), and `Kener` (`http://kener:3000/healthcheck`).
-- **Sablier-managed (ntfy only, 12 h interval, 150 s timeout):** `Blinko` and `Langfuse` (`/api/public/health`).
+- **Sablier-managed (ntfy only, 12 h interval, 150 s timeout):** `Blinko` and `Langfuse` (`/api/public/health`), each in its own slot (07:22/19:22 and 08:22/20:22 UTC); a restart of Uptime Kuma moves them (`apps/vps/sablier/NOTES.md`, "Scheduled wakes").
 - **Not monitored:** `pgAdmin` and `CloudBeaver` (tailnet-only `ipallowlist` returns `403` to `dokploy-network` before Sablier can wake them).
 
 **Secrets:** `kv/dokploy/uptime-kuma` in OpenBao (`lab/systems/openbao.md`, `.env.example`).

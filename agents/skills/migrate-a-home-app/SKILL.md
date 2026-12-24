@@ -67,9 +67,12 @@ Authentik, the home proxy on `proxy-1`, and this repo.
    with rustic and the recovery key from OpenBao run `snapshots`, `check --read-data`
    and `restore <snapshot>` into a scratch folder (`agents/journal/2026-12-12-backup-arcane.md`).
    — expect: the same rows as before the move. Delete the scratch copy and key file.
-9. **Docs:** the app's row in `lab/inventory/services.md`, the plan, and
+9. **Monitors and start page:** a check in Uptime Kuma (VPS) and in Kener, and an entry in
+   Homepage (its services live in the private companion repo, `homepage/`). — expect: all three
+   green. **UNTESTED** as a step.
+10. **Docs:** the app's row in `lab/inventory/services.md`, the plan, and
    `agents/journal/YYYY-MM-DD-move-<app>.md`, committed first and alone.
-10. **Merge, then point the Git Sync at `main`** (`PATCH` the sync with `branch: main`; `PUT` answers 404)
+11. **Merge, then point the Git Sync at `main`** (`PATCH` the sync with `branch: main`; `PUT` answers 404)
     and sync once. — expect: the same commit as the merge, the container not recreated.
 
 ## Stop if

@@ -23,6 +23,10 @@ The idle time is per app. Use `apps/vps/blinko/compose.yaml` as the example:
 
 The app must have a trigger a person opens. Anything waiting on webhooks, or doing work with no HTTP traffic, should stay awake.
 
+## Scheduled wakes
+
+Each sleeping app's checks get their own slot, away from the 00:00 UTC backups; a new sleeping app takes a free one from the table in `NOTES.md`, "Scheduled wakes".
+
 ## Dokploy's Docker cleanup stays off
 
 Dokploy's "Daily Docker Cleanup" (Settings → Server) removes every stopped container, and a sleeping app is a stopped container. Once

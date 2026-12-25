@@ -43,7 +43,7 @@ x-sablier-labels: &sablier-labels
 services:
   web:
     # Pinned, not `latest`. arm64 checked with `docker buildx imagetools inspect`, 2026-11-10.
-    image: docker.langfuse.com/langfuse/langfuse:4.77.0
+    image: docker.langfuse.com/langfuse/langfuse:4.105.0
     restart: unless-stopped
     depends_on: &langfuse-depends-on
       clickhouse:
@@ -102,7 +102,7 @@ services:
       - langfuse
 
   worker:
-    image: docker.langfuse.com/langfuse/langfuse-worker:4.77.0
+    image: docker.langfuse.com/langfuse/langfuse-worker:4.105.0
     restart: unless-stopped
     depends_on: *langfuse-depends-on
     environment:
@@ -126,7 +126,7 @@ services:
       - langfuse
 
   clickhouse:
-    image: docker.io/clickhouse/clickhouse-server:26.3.62.3 # gitleaks:allow (an image tag shaped like an IPv4 address)
+    image: docker.io/clickhouse/clickhouse-server:26.3.85.2 # gitleaks:allow (an image tag shaped like an IPv4 address)
     restart: unless-stopped
     user: "101:101"
     # ClickHouse sizes its memory from the container's limit. 4 GB is a guess for one reviewer's traces,
@@ -151,7 +151,7 @@ services:
       - langfuse
 
   redis:
-    image: docker.io/redis:7.4.7
+    image: docker.io/redis:7.4.12
     restart: unless-stopped
     # Langfuse's queues; noeviction because BullMQ loses jobs if Redis evicts keys (upstream file).
     command: >
@@ -174,7 +174,7 @@ services:
     # Sends finished reviewer runs from the reviewer's B2 bucket to Langfuse (README, "Importer"). The script is
     # mounted from this repo, so there is nothing to build. Stays awake (no Sablier labels): it wakes Langfuse
     # through the public domain only when B2 has a run it has not imported.
-    image: docker.io/python:3.13.9-slim
+    image: docker.io/python:3.13.18-slim
     restart: unless-stopped
     command: ["python3", "-u", "-B", "/app/import_runs.py", "loop"]
     read_only: true

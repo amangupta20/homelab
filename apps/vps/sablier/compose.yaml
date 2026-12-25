@@ -8,7 +8,7 @@ services:
     # Each rule was tried on the VPS with a throwaway proxy, 2026-11-07: these were allowed, and creating
     # containers, exec, kill, update, delete, images, info, logs and file copies were refused (403).
     # arm64 checked with `docker buildx imagetools inspect`, 2026-11-07.
-    image: wollomatic/socket-proxy:1.13.2
+    image: wollomatic/socket-proxy:1.14.0
     restart: unless-stopped
     read_only: true
     # Nobody, in the host's docker group (`getent group docker` on the VPS, 2026-11-07), so it can open the socket.
@@ -32,7 +32,7 @@ services:
 
   sablier:
     # Pinned, not `latest`. arm64 checked the same way, 2026-11-07.
-    image: sablierapp/sablier:1.19.1
+    image: sablierapp/sablier:1.22.2
     restart: unless-stopped
     command:
       - start

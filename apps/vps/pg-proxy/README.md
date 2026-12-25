@@ -10,7 +10,7 @@ connects through it.
 | Port | Goes to | For |
 |---|---|---|
 | 5432 | Pigsty's primary service (5433) on pigsty-1 | apps |
-| 5436 | Pigsty's `default` service: the primary's Postgres without PgBouncer | the database UIs only (`apps/vps/pgadmin/`, `apps/vps/cloudbeaver/`) |
+| 5436 | Pigsty's `default` service: the primary's Postgres without PgBouncer | the database UI only (`apps/vps/cloudbeaver/`) |
 
 - **Where:** remote VPS, deployed by Dokploy from `compose.yaml` here. Not published:
   every app on `dokploy-network` can reach it, and each database still needs

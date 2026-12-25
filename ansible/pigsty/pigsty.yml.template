@@ -57,7 +57,7 @@ all:
           pgbouncer: false
           # One app role per app database: membership gives that database's access (each has revokeconn).
           roles: [dbrole_admin, blinko, authentik, langfuse, kener, sure]
-          comment: the owner's login for pgAdmin and CloudBeaver; not a superuser
+          comment: the owner's login for CloudBeaver; not a superuser
         pg_databases:
         - name: meta
           baseline: cmdb.sql

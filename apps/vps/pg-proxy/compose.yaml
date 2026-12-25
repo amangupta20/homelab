@@ -5,7 +5,7 @@
 services:
   pg-proxy:
     # Pinned, not `latest`. 3.2 is HAProxy's long-term-support branch. arm64 listed on Docker Hub, 2026-11-09.
-    image: haproxy:3.2.26-alpine
+    image: haproxy:3.2.29-alpine
     restart: unless-stopped
     # No published port: only containers on dokploy-network reach it.
     expose:
@@ -52,7 +52,7 @@ configs:
         # Containers cannot resolve tailnet names, so the address comes from the environment.
         server pigsty-1 ${PIGSTY_1_ADDRESS:?}:5433 check inter 5s fall 3 rise 2
 
-      # For the database UIs only (apps/vps/pgadmin/, apps/vps/cloudbeaver/): Pigsty's "default" service,
+      # For the database UI only (apps/vps/cloudbeaver/): Pigsty's "default" service,
       # straight to the primary's Postgres without PgBouncer, which knows only the app databases and users.
       frontend postgres-admin
         bind :5436

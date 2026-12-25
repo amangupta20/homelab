@@ -25,11 +25,11 @@ services:
   # leaves the old agent in place. The two tags here are the release pair:
   # change them together, following agents/skills/update-hermes-webui/.
   agent-src:
-    # v0.23.1, not the newer v0.23.2/v0.23.3 (checked 2026-11-21): both break
-    # tool turns on a custom chat-completions provider that returns encrypted
-    # reasoning (NousResearch/hermes-agent#157091, fix #157528 not merged), and
-    # on v0.23.3 deleting a session fails (nesquena/hermes-webui#9213).
-    image: nousresearch/hermes-agent:v0.23.1
+    # Checked 2026-12-25: NousResearch/hermes-agent#157091 is still open (fix
+    # #157528 not merged). It breaks tool turns when a provider puts encrypted
+    # reasoning inside `reasoning_content`. None of this instance's 105 stored
+    # replies with reasoning do, so it no longer holds the pin back.
+    image: nousresearch/hermes-agent:v1.1.1
     restart: "no"
     entrypoint: ["sh", "-c"]
     command:
@@ -51,7 +51,7 @@ services:
     # Pinned tag, not `latest`: `latest` and `experimental` move without
     # warning, so a redeploy could change version under the person using it.
     # Released versions are checked before each bump (the skill above).
-    image: ghcr.io/nesquena/hermes-webui:0.52.723
+    image: ghcr.io/nesquena/hermes-webui:0.52.797
     depends_on:
       agent-src:
         condition: service_completed_successfully

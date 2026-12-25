@@ -12,7 +12,7 @@ domains before writing anything here (`agents/review/secret-scanning.md`).
 | `hermes-webui/` | a public chat page for someone without lab access |
 | `blinko/` | note-taking app, the test app for the shared Postgres |
 | `pg-proxy/` | one address for the shared Postgres on the VPS |
-| `pgadmin/`, `cloudbeaver/` | web UIs for the shared Postgres, tailnet only |
+| `cloudbeaver/` | web UI for the shared Postgres, tailnet only |
 | `technitium/` | the home DNS cluster's secondary node and fallback resolver, tailnet only |
 | `sablier/` | stops idle apps and starts them on the next request |
 | `kener/` | uptime monitor and status page on trial, tailnet only |

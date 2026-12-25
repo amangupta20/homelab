@@ -13,6 +13,7 @@ Upstream base for later modifications (re-check these when upgrading):
 | nesquena/hermes-webui `docs/docker.md` | main, read 2026-10-27 | release-pair rule (WebUI and agent pinned and upgraded together) |
 | nesquena/hermes-webui issue #8113, #8524, #8544 | read 2026-10-27 | why the agent install failed on an older tag: the venv must be built on Python 3.14 (#8113, fixed in 0.52.544), and from 0.52.556 the WebUI also passes the agent's own `[tool.uv]` override table to uv (#8524, fixed by #8544). 0.52.561 is the pinned tag used here — the first that needs no workaround |
 | nesquena/hermes-webui release `v0.52.723` ("Known issues"), issue #9213; NousResearch/hermes-agent releases `v0.23.1`–`v0.23.3`, issue #157091 and PR #157528 (open) | read 2026-11-21 | the pair in `compose.yaml`: WebUI 0.52.723 with agent v0.23.1, because v0.23.2 and v0.23.3 break tool turns on a custom chat-completions provider with encrypted reasoning (#157091), and v0.23.3 cannot delete sessions (#9213) |
+| The two projects' newest releases; issue #157091 and PR #157528 (both still open) | read 2026-12-25 | the pair in `compose.yaml` since then: WebUI 0.52.797 with agent v1.1.1. The bug needs encrypted reasoning inside `reasoning_content`; none of the 105 replies with reasoning in this instance's `state.db` have it |
 | The `nousresearch/hermes-agent:v0.22.5` and `v0.23.1` images | 2026-11-21 | `/opt/hermes` holds the whole agent, venv included (2.2–2.3 GB); its `install-stamp.json` names the build commit, which `agent-src` compares |
 | This repo's `agents/skills/deploy-on-dokploy/` | 2026-10-27 | file layout, placeholder rules, inventory + journal follow-ups |
 | nesquena/hermes-webui `api/auth_oidc.py`, `api/auth.py`, `static/login.js`, README | tag v0.52.702, read 2026-11-20; the same files inside the running `0.52.561` image | native OIDC: the `HERMES_WEBUI_OIDC_*` names, on only when issuer, client ID, allow claim and allow values are all set; redirect URI defaults to `<request base>/api/auth/oidc/callback`; issuer must be `https` and resolve to a public address; with no password set, the login page hides the password form (#7056) |
@@ -153,9 +154,18 @@ visible in the Dokploy log. Neither should appear on 0.52.561:
 
 Follow `agents/skills/update-hermes-webui/`: check the newest releases, their
 known issues and open bug reports, choose the pair, back up, bump both pins,
-deploy, verify. Done once on 2026-11-21, 0.52.561 + v0.22.5 to 0.52.723 +
-v0.23.1 (`agents/journal/2026-11-21-update-hermes-webui.md`). The WebUI's own
+deploy, verify. Done on 2026-11-21, 0.52.561 + v0.22.5 to 0.52.723 +
+v0.23.1 (`agents/journal/2026-11-21-update-hermes-webui.md`), and on 2026-12-25 to
+0.52.797 + v1.1.1 (`agents/journal/2026-12-25-update-vps-containers.md`). The WebUI's own
 update buttons do not apply here.
+
+Two things agent v1.x changed (seen 2026-12-25):
+
+- After the update the WebUI logged `no such table: resumable_subagents`: `state.db` keeps the old schema until the
+  agent opens it for writing. Opening it once with the agent's own `SessionDB` class, as `hermeswebui` in the
+  container, moved it from schema 33 to 35 with every chat kept; then restart the container.
+- `hermes -z` starts a background gateway that outlives the command. A test with a throwaway `HERMES_HOME` leaves it
+  running, and the next command then fails with `storage_unavailable`. Restart the container after such a test.
 
 ## Tested
 
@@ -186,7 +196,11 @@ update buttons do not apply here.
   `/api/auth/status` still had OIDC and password on; the public URL answered
   302 to `/login` and `/api/sessions` 401 (`curl`).
 - A chat turn with a tool call after the upgrade works (owner, 2026-11-21, answering a request for one that uses a tool).
-- Still UNTESTED: the backups below, and a restore.
+- Upgrade to 0.52.797 + agent v1.1.1 on 2026-12-25: the WebUI logged `critical imports verified` and is
+  healthy with no restarts; 11 sessions and 503 messages before and after; OIDC and password still on; the public URL
+  answers 302 to `/login` and `/api/sessions` 401 (`curl`).
+- Still UNTESTED: a chat turn that gets an answer on that pair (the model plan had run out that day); the backups
+  below, and a restore.
 
 ## Dates
 
@@ -195,3 +209,4 @@ When the facts in `README.md` were true from, or were checked.
 - Deployed on Dokploy on 2026-10-27; the owner checked the login, provider and chat that day.
 - Sign-in through Authentik set up on 2026-11-20 (`agents/journal/2026-11-20-hermes-webui-sign-in-authentik.md`).
 - Upgraded to WebUI 0.52.723 and agent v0.23.1 on 2026-11-21; Dokploy auto-deploy turned off the same day.
+- Upgraded to WebUI 0.52.797 and agent v1.1.1 on 2026-12-25.

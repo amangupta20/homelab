@@ -11,7 +11,7 @@ The sources, choices, and phase-2 deploy steps behind `README.md`.
 | `louislam/uptime-kuma` `server/model/monitor.js`, `server/notification-providers/ntfy.js`, `smtp.js` | tag `2.5.13`, 2026-12-08 | built-in `ntfy` and `smtp` providers; `resendInterval` defaults to `0` (once per problem) |
 | Dokploy template `blueprints/uptime-kuma` (`github.com/Dokploy/templates`) | commit `e59b9d7123b783bfe03399697fac0c57bb917cc0`, 2026-12-08 | `uptime-kuma-data:/app/data` volume name |
 | `docker manifest inspect louislam/uptime-kuma:2.5.13-rootless` | 2026-12-08 | `linux/arm64` image published (VPS is ARM64) |
-| `apps/vps/pgadmin/` and `apps/vps/cloudbeaver/` | repo head, 2026-12-08 | `<app>.<zone>` tailnet-only `ipallowlist` + `cloudflare` wildcard cert; Authentik embedded-outpost forward-auth labels |
+| `apps/vps/cloudbeaver/` | repo head, 2026-12-08 | `<app>.<zone>` tailnet-only `ipallowlist` + `cloudflare` wildcard cert; Authentik embedded-outpost forward-auth labels |
 
 Choices that differ from the sources, and why:
 
@@ -24,7 +24,7 @@ Choices that differ from the sources, and why:
 - **No published port.** Traefik routes `3001` over `dokploy-network`.
 - **SQLite on `uptime-kuma-data`,** with `UPTIME_KUMA_DB_TYPE=sqlite` so the first boot skips `/setup-database`.
 - **No Sablier.** An uptime monitor must stay running continuously to run probes and accept push heartbeats.
-- **`uptime-kuma.<zone>`, tailnet-only.** Follows `apps/vps/pgadmin/` (`pgadmin.<zone>`), not `*.app.<zone>` (which
+- **`uptime-kuma.<zone>`, tailnet-only.** Follows `apps/vps/cloudbeaver/` (`cloudbeaver.<zone>`), not `*.app.<zone>` (which
   points at the VPS public IP and is not covered by the `*.<zone>` wildcard certificate).
 
 ## Sign-in and `/api/push/`

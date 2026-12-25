@@ -9,7 +9,7 @@ yet, and its database restore is not tested.
 1. Pigsty: put the role's password in OpenBao (`kv/general/pigsty`, field `pg_user_authentik`), run
    `ansible/pigsty/render.sh`, then on the node `bin/pgsql-user pg-meta authentik`,
    `bin/pgsql-db pg-meta authentik` and `bin/pgsql-user pg-meta dbuser_owner` (the database UIs' access,
-   `apps/vps/pgadmin/README.md`). Each reported OK when run (journal).
+   `apps/vps/cloudbeaver/NOTES.md`). Each reported OK when run (journal).
 2. OpenBao: the fields of `.env.example` at `kv/dokploy/authentik`.
 3. DNS: the public record for `AUTHENTIK_DOMAIN`, and a DNS-only record for `AUTHENTIK_ADMIN_HOST` to the VPS's
    tailnet address.

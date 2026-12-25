@@ -4,7 +4,7 @@
 services:
   cloudbeaver:
     # Pinned, not `latest`. arm64 listed on Docker Hub, 2026-11-09.
-    image: dbeaver/cloudbeaver:26.2.4
+    image: dbeaver/cloudbeaver:26.3.1
     restart: unless-stopped
     environment:
       # First-start setup without the wizard (CBApplication.performAutoConfiguration). The admin account is
@@ -90,7 +90,7 @@ services:
   # forwards one TCP port, so nothing on dokploy-network can reach CloudBeaver's HTTP port through it.
   pg-relay:
     # The image pg-proxy pins (apps/vps/pg-proxy/compose.yaml).
-    image: haproxy:3.2.26-alpine
+    image: haproxy:3.2.29-alpine
     restart: unless-stopped
     expose:
       - "5436"

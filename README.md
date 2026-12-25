@@ -31,7 +31,7 @@ See `lab/systems/xcp-ng.md`.
 | pigsty-1 (shared Postgres) | Oracle Cloud VM | yes | `iac/oci/`, `ansible/base.yml`, `ansible/pigsty/` |
 | xo-ce (Xen Orchestra) | VM, home | Ansible only | `ansible/xcpng.yml` |
 | oob-1 (out-of-band Raspberry Pi) | hardware, home | Ansible only | `ansible/oob.yml`, `lab/systems/oob.md` |
-| OpenBao, Authentik, Langfuse, Hermes WebUI, Blinko, pgAdmin, CloudBeaver, pg-proxy, Sablier | remote VPS (Dokploy) | Compose only | `apps/vps/` |
+| OpenBao, Authentik, Langfuse, Hermes WebUI, Blinko, CloudBeaver, pg-proxy, Sablier | remote VPS (Dokploy) | Compose only | `apps/vps/` |
 | The remote VPS itself | Oracle Cloud | no | `lab/systems/vps.md`, `agents/decisions/vps-outside-opentofu.md` |
 | Other VPS apps | remote VPS (Dokploy) | no | `lab/inventory/services.md` |
 | Home app stacks (Immich, Jellyfin, Nextcloud and others) | Portainer, several VMs | no | `lab/inventory/services.md` |

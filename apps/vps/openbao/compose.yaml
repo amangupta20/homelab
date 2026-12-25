@@ -3,7 +3,7 @@
 
 services:
   openbao:
-    image: openbao/openbao:2.7.1
+    image: openbao/openbao:2.7.4
     # The image's default command starts a throwaway in-memory dev server.
     # Run the real one with the config below instead.
     command: ["bao", "server", "-config=/openbao/config/openbao.hcl"]

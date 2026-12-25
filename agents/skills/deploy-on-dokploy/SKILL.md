@@ -108,7 +108,7 @@ them and links its journal entry here.
 
 10. **Sleep and uptime check:** decide whether the app sleeps under Sablier (rarely
     used, starts within two minutes, no scheduled job that must run;
-    `apps/vps/sablier/README.md`, the Blinko and pgAdmin compose files as examples),
+    `apps/vps/sablier/README.md`, the Blinko and CloudBeaver compose files as examples),
     and add its check to both VPS uptime monitors, Uptime Kuma (VPS) and Kener. A
     sleeping app gets a check about every 12 hours with a timeout longer than Sablier's,
     so it is not kept awake (`agents/plans/home-overhaul.md`, "Order of the apps"), in a

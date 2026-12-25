@@ -87,7 +87,7 @@ disabled for this instance", and a password login answers 401.
 `importer/import_runs.py`, the stack's `importer` service: the path `prime-reviewer-action`'s `observability.md`
 sets out. Every 15 minutes it lists `traces/` in the reviewer's B2 bucket; for an archive
 it has not imported, it wakes Langfuse with a `GET` through the public domain, converts the archive and sends it to
-the OTLP endpoint (gzipped JSON). Python's standard library only, mounted from this repo into `python:3.13.9-slim`, so
+the OTLP endpoint (gzipped JSON). Python's standard library only, mounted from this repo into `python:3.13.18-slim`, so
 nothing is built.
 
 What a run becomes:

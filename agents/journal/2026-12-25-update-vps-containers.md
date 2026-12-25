@@ -35,3 +35,6 @@
 
 - Not tried since the update: an Authentik sign-in, a chat from either Hermes WebUI, starting Pelican's game server.
 - pgAdmin's Authentik application, DNS record and OpenBao entry still exist.
+
+**Follow-up, same day:** Traefik 3.7.16 to 3.8.3 through Dokploy's API (`settings.toggleDashboard`, dashboard off); config
+and certificates copied first; 14 sites answered the same before and after. pgAdmin's leftovers and volume deleted.

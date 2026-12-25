@@ -5,7 +5,7 @@
 services:
   pg-proxy:
     # Pinned, not `latest`. 3.2 is HAProxy's long-term-support branch. arm64 listed on Docker Hub, 2026-11-09.
-    image: haproxy:3.2.26-alpine
+    image: haproxy:3.2.29-alpine
     restart: unless-stopped
     # No published port: only containers on dokploy-network reach it.
     expose:

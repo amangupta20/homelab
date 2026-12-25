@@ -5,7 +5,7 @@ services:
   redis:
     # Pinned, not `latest`. arm64 checked with `docker manifest inspect`, 2026-12-08.
     # BullMQ requires noeviction so queued monitoring and alert jobs are not dropped under memory pressure.
-    image: docker.io/redis:7.4.7-alpine
+    image: docker.io/redis:7.4.12-alpine
     restart: unless-stopped
     command: >
       --requirepass ${KENER_REDIS_PASSWORD:?}
@@ -24,7 +24,7 @@ services:
 
   kener:
     # Pinned, not `latest`. arm64 checked with `docker manifest inspect`, 2026-12-08.
-    image: docker.io/rajnandan1/kener:4.2.2
+    image: docker.io/rajnandan1/kener:4.3.3
     restart: unless-stopped
     depends_on:
       redis:

@@ -43,7 +43,7 @@ Choices that differ from the sources:
 |---|---|---|
 | `AUTHENTIK_DOMAIN` | anyone; Let's Encrypt over HTTP-01 | everything except the paths below |
 | `AUTHENTIK_DOMAIN`, paths `/if/admin`, `/if/flow/initial-setup`, `/api/v3/flows/executor/initial-setup` and `/setup` | nobody: 403 | — |
-| `AUTHENTIK_ADMIN_HOST` | the tailnet only (`100.64.0.0/10`, as `apps/vps/pgadmin/`); DNS-only record to the VPS's tailnet address, zone wildcard certificate | everything |
+| `AUTHENTIK_ADMIN_HOST` | the tailnet only (`100.64.0.0/10`, as `apps/vps/cloudbeaver/`); DNS-only record to the VPS's tailnet address, zone wildcard certificate | everything |
 
 - The **first-start setup** (`/if/flow/initial-setup/`), which sets the `akadmin` password, is refused publicly so
   nobody else can claim the instance between the deploy and the owner's first visit. Do it on the admin hostname.

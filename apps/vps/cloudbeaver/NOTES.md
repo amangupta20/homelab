@@ -55,3 +55,20 @@ When the facts in `README.md` were true from, or were checked.
 
 - Running since 2026-11-09. "Show all databases" was set in `data-sources.json` that day, and the auto-configuration was checked after the first start.
 - Sign-in through Authentik set up on 2026-11-20 (`agents/journal/2026-11-20-db-ui-sign-in-authentik.md`); one sign-in, on its own network, on 2026-11-21 (`agents/journal/2026-11-21-cloudbeaver-one-sign-in.md`).
+
+## Tailnet only
+
+Moved here from pgAdmin's page when the owner dropped pgAdmin (2026-12-25); the same pattern serves both.
+
+- **Tailnet only.** Traefik's `ipallowlist` lets in `100.64.0.0/10` only. Tried with a throwaway router on 2026-11-09:
+  200 over the tailnet, 403 over the public IP, also with `X-Forwarded-For` and `X-Real-Ip` set to a tailnet address
+  (the check uses the connection's own address). The hostname's DNS record points at the VPS's tailnet address; the
+  allowlist covers someone sending the right `Host` to the public address.
+- **The zone's wildcard certificate** from Traefik's `cloudflare` resolver (`lab/systems/vps.md`, "Certificates"), so
+  the hostname needs no public HTTP challenge and does not appear in certificate transparency logs by name.
+
+## Adding an app's database
+
+Add the app's role to `dbuser_owner`'s `roles` in the Pigsty template and run `bin/pgsql-user pg-meta dbuser_owner`
+on the node (after `render.sh`). Each app database has `revokeconn`, so without the membership the connection is
+refused with "User does not have CONNECT privilege".

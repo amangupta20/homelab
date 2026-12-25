@@ -20,7 +20,7 @@ socket itself, and the config is a named volume filled from a private repo.
   `compose.yaml`); with the router alone, Kener, Uptime Kuma (VPS) and OpenBao showed down.
 - **A new forward-auth provider takes about a minute** to reach the home outpost; until
   then the address answers 400 instead of 302.
-- **Sleeping apps** (Langfuse, pgAdmin, CloudBeaver, Blinko; Sablier on the VPS) have no
+- **Sleeping apps** (Langfuse, CloudBeaver, Blinko; Sablier on the VPS) have no
   status check: Homepage checks every 30 seconds while the page is open
   (`src/components/services/site-monitor.jsx`, read 2026-12-13), with no per-service
   interval, and each check would keep the app awake. Langfuse had one and stayed up.

@@ -4,7 +4,7 @@
 
 - **Where:** remote VPS, deployed by Dokploy from `compose.yaml` here (`agents/skills/deploy-on-dokploy/`).
 - **Address:** `https://kener.<zone>` over Tailscale only (Traefik `ipallowlist` on `100.64.0.0/10`, wildcard
-  certificate from Traefik's `cloudflare` DNS-01 resolver as in `apps/vps/pgadmin/README.md`). Heartbeat push check-ins
+  certificate from Traefik's `cloudflare` DNS-01 resolver as in `apps/vps/cloudbeaver/NOTES.md`). Heartbeat push check-ins
   from home backup jobs hit `/ext/heartbeat/<tag>/<secret>` over the tailnet; no public route is needed.
 - **Sign-in:** native OpenID Connect (OIDC) through Authentik (`apps/vps/authentik/README.md`), configured in Kener's
   **Manage → OpenID Connect** UI (stored in PostgreSQL, not environment variables). Password login is off (`allow_local_login: false`, set by the owner's request after the first Authentik sign-in); `KENER_FORCE_LOCAL_LOGIN=true` turns it back on if Authentik is ever unreachable. Details in `NOTES.md`.

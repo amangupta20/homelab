@@ -21,7 +21,7 @@ Choices that differ from the sources:
   (`DATABASE_WORKER_POOL_MAX=5`) pools with `min: 0`, TCP keepalive on, and 15 s timeouts.
 - **No `/app/database` or `/app/uploads` volume.** With `DATABASE_URL=postgresql://...`, SQLite is unused and
   `src/lib/server/db/repositories/images.ts` stores uploaded images in the `images` Postgres table rather than disk.
-- **Tailnet only (`kener.<zone>`), matching `apps/vps/pgadmin/`.** Traefik's `ipallowlist` allows `100.64.0.0/10` only
+- **Tailnet only (`kener.<zone>`), matching `apps/vps/cloudbeaver/`.** Traefik's `ipallowlist` allows `100.64.0.0/10` only
   and serves the zone's DNS-01 wildcard certificate (`cloudflare` resolver). No public route is needed because push
   heartbeats from home backup jobs come over the tailnet.
 - **Always on (no Sablier).** Uptime monitors run scheduled checks continuously and receive tailnet heartbeat pushes,

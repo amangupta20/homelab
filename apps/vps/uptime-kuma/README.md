@@ -5,7 +5,7 @@ Runs on the VPS via Dokploy (`lab/systems/vps.md`), reachable from the tailnet o
 
 **Address:** `https://uptime-kuma.<zone>` (`UPTIME_KUMA_HOST`), with a DNS-only record pointing at the VPS's tailnet
 address, the zone's wildcard certificate (`cloudflare` DNS-01), and Traefik's `ipallowlist` (`100.64.0.0/10`), matching
-`apps/vps/pgadmin/`. Push heartbeats arrive at `/api/push/<token>` over the tailnet.
+`apps/vps/cloudbeaver/`. Push heartbeats arrive at `/api/push/<token>` over the tailnet.
 
 **Sign-in:** through Authentik's forward-auth on Traefik (`homelab-admins`, embedded outpost, application
 `uptime-kuma`), matching `apps/vps/cloudbeaver/`, with Uptime Kuma's own admin login behind it (`admin_user` and
@@ -21,7 +21,7 @@ Daily Dokploy volume backup (`0 0 * * *`, `turnOff: true`, 14 retained) to Garag
   Postgres itself is watched by Pigsty's alerts), and `Home (proxy-1 egress)` (TCP `10.22.33.138:8888`).
 - **Standard (ntfy only, 60 s, after 5 minutes down):** `Technitium DNS (VPS)`, `Dokploy`, `Hermes WebUI`, `Sablier` (`http://sablier:10000/health`), and `Kener` (`http://kener:3000/healthcheck`).
 - **Sablier-managed (ntfy only, 12 h interval, 150 s timeout):** `Blinko`, `Langfuse` (`/api/public/health`) and `Sure` (`/up`), each in its own slot (07:22/19:22, 08:22/20:22 and 09:22/21:22 UTC); a restart of Uptime Kuma moves them (`apps/vps/sablier/NOTES.md`, "Scheduled wakes").
-- **Not monitored:** `pgAdmin` and `CloudBeaver` (tailnet-only `ipallowlist` returns `403` to `dokploy-network` before Sablier can wake them).
+- **Not monitored:** `CloudBeaver` (tailnet-only `ipallowlist` returns `403` to `dokploy-network` before Sablier can wake them).
 
 **Secrets:** `kv/dokploy/uptime-kuma` in OpenBao (`lab/systems/openbao.md`, `.env.example`).
 

@@ -73,7 +73,7 @@ services:
       - traefik.http.routers.authentik-deny.service=authentik
       - traefik.http.middlewares.authentik-nobody.ipallowlist.sourcerange=127.0.0.1/32
 
-      # Tailnet only: everything, including the admin interface. Same pattern as apps/vps/pgadmin/.
+      # Tailnet only: everything, including the admin interface. Same pattern as apps/vps/cloudbeaver/.
       - traefik.http.routers.authentik-admin.rule=Host(`${AUTHENTIK_ADMIN_HOST:?}`)
       - traefik.http.routers.authentik-admin.entrypoints=websecure
       - traefik.http.routers.authentik-admin.middlewares=authentik-tailnet

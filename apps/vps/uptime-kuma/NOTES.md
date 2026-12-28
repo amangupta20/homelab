@@ -74,5 +74,5 @@ Recorded in `agents/journal/2026-12-08-deploy-uptime-kuma.md`:
    `autoDeploy` false), `UPTIME_KUMA_HOST` and `ZONE` from OpenBao (`kv/dokploy/uptime-kuma`), and the project added
    to the `openbao` vault provider's assignments (`lab/systems/openbao.md`). Internal admin credentials (`admin_user`,
    `admin_password`) stored in `kv/dokploy/uptime-kuma`.
-4. **Backups:** Dokploy volume backup `uptime-kuma-data-backup` (`turnOff: true`, `0 0 * * *`, `keepLatestCount: 14`)
+4. **Backups:** Dokploy volume backup `uptime-kuma-data-backup` (`turnOff: true`, `0 0 * * *`, since 2026-12-28 `55 0 * * *`, `keepLatestCount: 14`)
    to destination `garage`; manual backup and scratch restore from Garage verified 2026-12-08.

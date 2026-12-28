@@ -13,7 +13,7 @@ address, the zone's wildcard certificate (`cloudflare` DNS-01), and Traefik's `i
 so home backup jobs can check in.
 
 **Data and backups:** SQLite database (`kuma.db`) and config live in the `uptime-kuma-data` volume (`/app/data`).
-Daily Dokploy volume backup (`0 0 * * *`, `turnOff: true`, 14 retained) to Garage (`dockploy` bucket); restore tested
+Daily Dokploy volume backup (`55 0 * * *` UTC, `turnOff: true`, 14 retained) to Garage (`dockploy` bucket); restore tested
 (`lab/systems/backups.md`).
 
 **Monitors (12 active, `agents/journal/2026-12-10-uptime-kuma-monitors.md`):**

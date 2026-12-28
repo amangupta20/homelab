@@ -24,6 +24,12 @@ owner file, and is deleted from this list.
 
 - Where does the offsite copy land, and is it encrypted at rest?
 - Does OpenBao's backup travel the same offsite path or need its own?
+- `lab/inventory/services.md`, "Apps on the VPS" (recon 2026-10-26), lists openwebui as partly running (3/3
+  open-webui) and kimai as 2/2. On 2026-12-28, `docker ps -a` on the VPS shows no container for the Dokploy apps
+  `openwebui`, `Odyssues` (odysseus, litellm), `Coder`, `jobops` and `supa`, and only `sqldb` for `kimai`; their
+  volumes are still there. Their Dokploy volume backups, still enabled, fail every night at "Stopping compose
+  container" (`docker stop` with no container); the newest copies in Garage are from 2026-08 to 2026-10. Are these
+  apps gone for good (remove the jobs, and the volumes after a last copy), or meant to run again? Left as they are.
 - Proposal 2026-10-31 for the two items above: `agents/decisions/backup-tiers.md`
   (encrypted B2 tier sent from the source, OpenBao first). Also open with it:
   which services besides OpenBao get that tier, and where the offsite

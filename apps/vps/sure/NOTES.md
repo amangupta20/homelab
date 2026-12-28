@@ -63,8 +63,10 @@ Kener `sure` and Uptime Kuma `Sure` check `https://sure.app.<zone>/up` twice a d
 - Postgres: Pigsty's `pg-backup` schedule covers the `sure` database like the others.
 - `sure-storage`: Dokploy volume backup `sure-storage-backup` to the Garage destination, `10 1 * * *` UTC (outside
   the 00:00 minute when every other Dokploy backup runs), 14 kept, **`turnOff: false`**: stopping the app for the
-  capture would wake it, and the volume holds only uploaded files. Dokploy writes it to
-  `dockploy/sure-skzavb_web/sure/` in Garage (`<app name>_<service>/<prefix>/`), not under the prefix alone.
+  capture would wake it, and the volume holds only uploaded files. In Garage it is under
+  `dockploy/sure/sure-skzavb_web/` (`<prefix>/<app name>_<service>/`) since Dokploy v0.32.0 (updated itself
+  2026-12-25 11:34 UTC; `docker service ls`); the first two copies, from v0.31.0, are under
+  `dockploy/sure-skzavb_web/sure/`. Listed with `rclone lsf -R` on 2026-12-28.
   Restore tested 2026-12-25 from Garage on agent-1 (`agents/journal/2026-12-25-deploy-sure.md`).
 
 ## Deploying

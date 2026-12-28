@@ -58,4 +58,5 @@ tags:
 - `sablier-wakeups.md` — stop rarely used VPS apps when idle and start them on the next request; Blinko first (done 2026-11-07).
 - `sia-backup-tier.md` — a third backup copy on Sia through our own indexd and one s3d on `pigsty-1`, 10 + 15 pieces (not started).
 - `stagger-vps-backups.md` — spread the VPS's Dokploy backups out of the single 00:00 UTC minute, documented services first (in progress, step 3).
+- `authentik-task-cleanup.md` — Authentik's expired task rows are never removed, so its database grows (not started).
 - `oci-state-backup.md` — a second copy of every OpenTofu root's state in Garage (done 2026-11-16).

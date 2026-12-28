@@ -8,7 +8,8 @@ tags:
 
 # Stagger the VPS backups
 
-**Status:** not started; the owner asked for it "later" (2026-12-25).
+**Status:** in progress (step 3): steps 1 and 2 done 2026-12-28, at the owner's go-ahead that day; the first night
+of the new schedule is 2026-12-29.
 
 **Goal:** the Dokploy backups on the VPS stop all starting in the same second, so the VPS is not loaded by
 thirty jobs at once and nothing else is caught in that minute.
@@ -37,6 +38,35 @@ the same day (`apps/vps/sablier/NOTES.md`, "Scheduled wakes"); this plan moves t
 4. **The undocumented ones:** backups whose service has no row in `lab/inventory/services.md` go to the owner,
    who decides whether the service is documented, moved or removed, before its schedule changes
    (`agents/rules.md`, "When facts disagree") — gate: the owner's answer.
+
+## Progress
+
+**Steps 1 and 2 (2026-12-28).** Every enabled volume backup's Dokploy app has a row in `lab/inventory/services.md`
+("Apps on the VPS"), so none went to step 4 by that test. Times set through Dokploy's API (`volumeBackups.update`,
+each read back), one app every 5 minutes, largest volumes first (`du -sh` on the VPS), all of an app's volumes in the
+same minute as before; 00:30 (Homepage's check) and 01:10 (Sure, already moved) stay free. Dokploy's own database
+backup stays at 00:00.
+
+| UTC | Dokploy app (volumes) |
+|---|---|
+| 00:05 | hermes (2; about 9.3 GB) |
+| 00:10 | hindsight (1; 3.8 GB) |
+| 00:15 | openwebui (5) |
+| 00:20 | Odyssues app (8) |
+| 00:25 | jobops (2) |
+| 00:35 | Odyssues litellm (1) |
+| 00:40 | kimai (3) |
+| 00:45 | router9 (1) |
+| 00:50 | Coder (1) |
+| 00:55 | uptime-kuma (1) |
+| 01:00 | gtnh (1) |
+| 01:05 | pelican (2) |
+| 01:10 | sure (1; since 2026-12-25) |
+| 01:15 | ntfy (1) |
+
+Found on the way: the jobs for openwebui, Odyssues, Coder, jobops and kimai's web container fail every night,
+because their containers no longer exist (`agents/decisions/open-questions.md`). They were moved like the others and
+left enabled; the owner decides what happens to them.
 
 ## Links
 

@@ -1,0 +1,7 @@
+[Unit]
+Description=Check Hindsight saves every 10 minutes
+[Timer]
+OnBootSec=5min
+OnCalendar=*:3/10
+[Install]
+WantedBy=timers.target

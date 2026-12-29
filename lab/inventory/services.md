@@ -53,7 +53,7 @@ document says, and the read-only recon pass has not filled it in yet.
 | CloudBeaver | Web UI for the shared Postgres (`apps/vps/cloudbeaver/`). Tailnet only; signs in once, through Authentik's forward-auth, on its own network. | remote VPS | running — verified: 403 from the public address, setup wizard skipped (`agents/journal/2026-11-09-deploy-db-admin-uis.md`); a request over the tailnet without an Authentik session is sent to Authentik (`curl`; `agents/journal/2026-11-20-db-ui-sign-in-authentik.md`) |
 | Dokploy | Deploys every app on the VPS (`lab/systems/vps.md`). `apps/vps/openbao/`, `apps/vps/hermes-webui/`, `apps/vps/blinko/`, `apps/vps/sablier/`, `apps/vps/pg-proxy/`, `apps/vps/cloudbeaver/`, `apps/vps/authentik/`, `apps/vps/langfuse/` and `apps/vps/sure/` are in this repo; the rest are not yet. | remote VPS | running — verified: SSH recon |
 | OpenBao | Secret store. See `lab/systems/openbao.md`. | remote VPS | running, unsealed — verified: `/v1/sys/health` 200 (`agents/journal/2026-10-26-install-openbao.md`); Dokploy reads it at deploy time; backup to Garage S3 and restore verified (`agents/journal/2026-10-29-restore-test-openbao.md`) |
-| Hermes WebUI (second) | Chat web UI for someone without lab access: own container and volumes; signs in through Authentik or its own password; `apps/vps/hermes-webui/`. | remote VPS | running — WebUI and agent pair updated, healthy and sign-in page up; an answered chat not yet tried on it (`agents/journal/2026-12-25-update-vps-containers.md`); Authentik sign-in reaches Authentik's login (`curl`; `agents/journal/2026-11-20-hermes-webui-sign-in-authentik.md`); backups not set up |
+| Hermes WebUI (second) | Chat web UI for someone without lab access: own container and volumes; signs in through Authentik or its own password; `apps/vps/hermes-webui/`. | remote VPS | running — WebUI and agent pair updated, healthy and sign-in page up; a chat with a tool call and an image question answered (`agents/journal/2026-12-29-hindsight-hermes-direct-llm.md`); Authentik sign-in reaches Authentik's login (`curl`; `agents/journal/2026-11-20-hermes-webui-sign-in-authentik.md`); backups not set up |
 | Immich | Photo and video library. Library on the TrueNAS share `back` (`imp/back/immich`); its Postgres (with VectorChord) and machine learning on local disk, machine learning on the GPU. | gpu_docker | running — verified: SSH |
 | Jellyfin | Media server. Media on the TrueNAS share `home` (`Main/home/media`), config and cache on local disk; transcodes on the GPU. | gpu_docker | running — verified: SSH |
 | AdGuard Home | DNS ad blocker. Whether any device uses it is not checked. | adguard-docker | running — verified: Portainer API |
@@ -81,7 +81,7 @@ checked either.
 |---|---|---|---|
 | Coder | coder (0/0) | remote VPS | not running |
 | gtnh | eudash (1/1) | remote VPS | running |
-| hermes | hermes (2/2), hindsight (2/2), camofox (1/1) | remote VPS | running |
+| hermes | hermes (2/2), hindsight (2/2, the agents' long-term memory: `apps/vps/hindsight/`), camofox (1/1) | remote VPS | running |
 | jobops | app (0/0) | remote VPS | not running |
 | kimai | app (2/2) | remote VPS | running |
 | ntfy | ntfy (1/1) | remote VPS | running |
@@ -89,7 +89,7 @@ checked either.
 | openwebui | open-webui (3/3), memory (0/2), githubmcp (0/1), oikb (0/1), office (0/0) | remote VPS | partly running |
 | paperclip | paperclip (2/2) | remote VPS | running |
 | pelican | pelican-dashboard (1/1) | remote VPS | running |
-| router9 | 9router (1/1), an AI gateway; its provider traffic leaves through the home egress proxy (`apps/homeserver/egress-proxy/`) | remote VPS | running — verified: 0.5.123, its connections go to the proxy only (`agents/journal/2026-12-04-9router-egress-via-home.md`) |
+| router9 | 9router (1/1), an AI gateway; its provider traffic leaves through the home egress proxy (`apps/homeserver/egress-proxy/`) | remote VPS | running — verified: 0.5.123, its connections go to the proxy only (`agents/journal/2026-12-04-9router-egress-via-home.md`). Hindsight's rerankers are its known remaining user (`apps/vps/hindsight/`) |
 | supa | supabase (13/13) | remote VPS | running |
 
 How each service is backed up: `lab/systems/backups.md`.

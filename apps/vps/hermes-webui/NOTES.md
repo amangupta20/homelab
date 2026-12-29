@@ -199,8 +199,23 @@ Two things agent v1.x changed (seen 2026-12-25):
 - Upgrade to 0.52.797 + agent v1.1.1 on 2026-12-25: the WebUI logged `critical imports verified` and is
   healthy with no restarts; 11 sessions and 503 messages before and after; OIDC and password still on; the public URL
   answers 302 to `/login` and `/api/sessions` 401 (`curl`).
-- Still UNTESTED: a chat turn that gets an answer on that pair (the model plan had run out that day); the backups
-  below, and a restore.
+- On that pair, 2026-12-29: a chat turn with a terminal call and a question about an uploaded picture were answered,
+  through the WebUI's own API (test chat deleted afterwards).
+- Still UNTESTED: the backups below, and a restore.
+
+## Models
+
+Since 2026-12-29 the agent calls Vercel AI Gateway directly, with one model for chat, images and background tasks. The
+owner wants no other model on offer, so an expensive one is not picked by accident. All of it is in the home volume:
+
+- `~/.hermes/.env`: `AI_GATEWAY_API_KEY`, copied by hand from `kv/dokploy/hermes-webui`, field `ai_gateway_api_key`.
+  The WebUI's key list has no entry for Vercel (0.52.797), so it cannot be entered there.
+- `~/.hermes/config.yaml`: `model.provider: ai-gateway`, `model.default: deepseek/deepseek-v4.1-flash-1214`,
+  `agent.reasoning_effort: low`, and the same model as the only entry of `providers.ai-gateway.models`, which is what
+  the WebUI offers. No `auxiliary:` block: side tasks then use the main model.
+- WebUI setting `hide_composer_model: true` hides the picker.
+- A chat keeps the model it was made with. After a provider change, switch old ones with
+  `POST /api/session/update` (`session_id`, `model`, `model_provider`; it needs the page's CSRF token).
 
 ## Dates
 

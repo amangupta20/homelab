@@ -29,6 +29,7 @@ See `lab/systems/xcp-ng.md`.
 | cache-1 (apt and container image cache) | VM, home | yes | `iac/cache-vm.tf`, `ansible/cache.yml`, `apps/homeserver/artifact-keeper/` |
 | proxy-1 (Traefik for `*.home`) | VM, home | yes | `iac/proxy-vm.tf`, `ansible/proxy.yml`, `apps/homeserver/traefik/` |
 | pigsty-1 (shared Postgres) | Oracle Cloud VM | yes | `iac/oci/`, `ansible/base.yml`, `ansible/pigsty/` |
+| Warren (reviews pull requests), on pigsty-1 | Oracle Cloud VM | no | `lab/systems/warren.md` |
 | xo-ce (Xen Orchestra) | VM, home | Ansible only | `ansible/xcpng.yml` |
 | oob-1 (out-of-band Raspberry Pi) | hardware, home | Ansible only | `ansible/oob.yml`, `lab/systems/oob.md` |
 | OpenBao, Authentik, Langfuse, Hermes WebUI, Blinko, CloudBeaver, pg-proxy, Sablier | remote VPS (Dokploy) | Compose only | `apps/vps/` |

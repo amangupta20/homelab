@@ -306,6 +306,8 @@ Radicle gets two-site sync without any of this.
 - Pull requests, issues and review history live only on our host. GitHub shows the
   commits, not the conversations.
 - prime-reviewer is a GitHub App and has to be rewritten for the new host.
+  Out of date since 2026-12-31, here and above: the reviewers now run in Warren
+  (`lab/systems/warren.md`). Whether Warren works with Forgejo was not checked.
 - Our host becomes the source of truth, so it needs the two-tier backups and a
   restore test (`agents/skills/back-up-a-service/`) before it holds anything that matters.
 - A public instance needs patching and sign-in kept up.

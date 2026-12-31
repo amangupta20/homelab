@@ -1,9 +1,9 @@
 # Langfuse
 
-**Status:** running on the VPS (`agents/journal/2026-11-10-deploy-langfuse.md`). The AI reviewer's trace
-viewer and the place to learn evaluation on (`agents/plans/ai-reviewer-prime-agent.md`, step 6; the owner's choice). The owner signed in and made the reviewer's organisation, project and API keys; one
-probe trace went through end to end (`NOTES.md`, "Sending traces"). The reviewer's runs are imported by the stack's `importer`
-service (`NOTES.md`, "Importer"); ClickHouse has no backup.
+**Status:** running on the VPS (`agents/journal/2026-11-10-deploy-langfuse.md`). The trace viewer of the
+retired hosted AI reviewer, and the place to learn evaluation on (`agents/plans/ai-reviewer-prime-agent.md`, step 6; the owner's choice). The owner signed in and made the reviewer's organisation, project and API keys; one
+probe trace went through end to end (`NOTES.md`, "Sending traces"). That reviewer's runs were imported by the stack's `importer`
+service (`NOTES.md`, "Importer"); reviews in Warren do not arrive here (`lab/systems/warren.md`); ClickHouse has no backup.
 
 **Sign-in:** through Authentik by OIDC only; password sign-up and login are off (`NOTES.md`,
 "Sign-in"). Traces come in with a project's API key.

@@ -57,6 +57,7 @@ tags:
 
 - `xcp-ng.md` — hypervisor and Xen Orchestra, and the rule that destroys VMs.
 - `backups.md` — what is backed up, how, and which restores are untested.
+- `warren.md` — the AI agents that review pull requests, and how they are kept from disturbing Postgres.
 - `vps.md` — the remote VPS, Dokploy, and what goes there.
 - `openbao.md` — the secret store: where secrets live and how they are read.
 - `oob.md` — the Raspberry Pi that is a second way into the home LAN, on its own tailnet.

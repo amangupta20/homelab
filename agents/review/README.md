@@ -13,8 +13,8 @@ do not wade through them when looking for something about the lab.
   which only shrinks; anything new fails the commit and CI.
 - `review.md` — what a reviewer (AI subagent or person) checks before a
   change merges.
-- `prime-reviewer.md` — the agent that reviews the owner's pull requests,
-  pushes mechanical fixes and answers `/prime` comments.
+- `pull-request-reviewers.md` — the agents that review the owner's pull requests
+  and answer `/warren` comments.
 - What must pass before a change merges: `agents/rules/pull-request-gate.md`.
 - How agents work here: `AGENTS.md` at the root, then `agents/rules.md`.
 

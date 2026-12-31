@@ -122,7 +122,9 @@ all:
       b2: {type: s3, s3_endpoint: s3.__REGION__.backblazeb2.com, s3_region: __REGION__, s3_bucket: __BUCKET__, s3_key: __ACCESS_KEY_ID__,
         s3_key_secret: __SECRET_ACCESS_KEY__, s3_uri_style: host, path: /pgbackrest, block: y, bundle: y, bundle_limit: 20MiB,
         bundle_size: 128MiB, cipher_type: aes-256-cbc, cipher_pass: __CIPHER_PASS__, retention_full_type: count,
-        retention_full: 1}
+        # 2 for now (owner, 2026-12-31), until Garage is the second repository; was 1.
+        # Why: agents/plans/shared-postgres.md, "How many on B2".
+        retention_full: 2}
     node_firewall_mode: none
     node_timezone: Asia/Kolkata
     pg_io_method: io_uring

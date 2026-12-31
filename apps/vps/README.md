@@ -8,7 +8,7 @@ domains before writing anything here (`agents/review/secret-scanning.md`).
 |---|---|
 | `openbao/` | the secret store (`lab/systems/openbao.md`) |
 | `authentik/` | single sign-on for the lab |
-| `langfuse/` | the AI reviewer's trace viewer |
+| `langfuse/` | trace viewer of the retired hosted AI reviewer |
 | `hermes-webui/` | a public chat page for someone without lab access |
 | `blinko/` | note-taking app, the test app for the shared Postgres |
 | `pg-proxy/` | one address for the shared Postgres on the VPS |

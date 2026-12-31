@@ -286,12 +286,18 @@ Follows `agents/decisions/backup-tiers.md` (proposed).
   `repo1`, not the `repo2` that `agents/skills/back-up-a-service/` names. An S3 repository
   with no local one is not stated as supported in those docs; adding the second
   repository later may need raw pgBackRest options.
-- **How many on B2 (owner, 2026-11-06):** one. A weekly full backup with daily
+- **How many on B2: two for now** (owner, 2026-12-31; see the end of this item). First choice
+  (owner, 2026-11-06): one. A weekly full backup with daily
   incrementals, `retention_full_type: count` and `retention_full: 1`, because Garage
   follows once the lab is up, expected about a week later (owner). So the oldest
   restore point is only 0 to 7 days back. This does not match the "3 daily, 1 weekly,
   1 monthly" in `agents/decisions/backup-tiers.md`, which pgBackRest cannot express. Garage
   keeps 3. Size against B2's 10 GB free tier is not measured.
+  **Why two, temporarily:** with one, any extra full backup expires all older restore points
+  at once, as happened that day (`agents/journal/2026-12-31-install-warren.md`). Two keeps 7 to 14 days on the
+  weekly schedule. Look at it again when Garage becomes the second repository. Set by hand in
+  the live `pgbackrest.conf` and the rendered `pigsty.yml`, as in the template; the playbook was not run. The bucket held 101 MB before
+  the change (`rclone size`, hidden files not counted).
 - **Point-in-time restore:** a base backup plus the WAL (write-ahead log, the
   record of every change) archived after it lets you restore to any second
   in between, or to a named point (`SELECT pg_create_restore_point('before-x');`).

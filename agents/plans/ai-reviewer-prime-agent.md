@@ -10,9 +10,11 @@ tags:
 
 # AI reviewer on Prime Agent, started on demand
 
-**Status:** in progress (step 7). Built on 2026-11-02 as a GitHub App run on
+**Status:** done, and replaced on 2026-12-31 by Warren, which runs Prime Agent and
+Claude Code as reviewers (`agents/review/pull-request-reviewers.md`). What follows is
+history. Built on 2026-11-02 as a GitHub App run on
 GitHub's hosted runners instead of spot VMs (steps 2 to 6 below were replaced
-by that design; how it works now: `agents/review/prime-reviewer.md`). Chosen 2026-11-02 by the owner over PR-Agent,
+by that design). Chosen 2026-11-02 by the owner over PR-Agent,
 dsh-superagent and Harness² for this job; dsh-superagent and Harness² are kept
 for the migration agent (`agents/ideas/dsh-superagent-and-harness2.md`).
 
@@ -28,7 +30,7 @@ repo's checks passing, every VM is gone afterwards, and each run's trace can be
 found by the ID in its comment.
 
 It now runs the required `ai review` check itself, replacing the earlier
-single-call reviewer (owner, 2026-11-02; `agents/review/prime-reviewer.md`).
+single-call reviewer (owner, 2026-11-02; the old page prime-reviewer.md, in git history).
 
 ## What Prime Agent is, and why it
 
@@ -273,7 +275,7 @@ attempting to merge the base branch; GitHub still reported conflicts
 (`gh pr view 73 --json mergeable,mergeStateStatus`, 2026-11-14).
 
 Inspection of `prime-reviewer-action` at the revision pinned by
-`.github/workflows/prime-review.yml` on 2026-11-14 showed that `checkout_pr`
+the workflow prime-review.yml (since removed), on 2026-11-14, showed that `checkout_pr`
 already fetches the base branch. `prepare_jail` then clones the PR checkout
 into the agent's isolated working directory without explicitly preserving
 that base reference. `$BASE` is the common ancestor, not the latest base tip.

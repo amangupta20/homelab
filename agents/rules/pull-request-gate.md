@@ -1,4 +1,4 @@
-# A change merges only after static checks, a secret scan, an AI review, and a pasted plan
+# A change merges only after static checks, a secret scan and a pasted plan; AI reviews advise
 
 Decided: 2026-10-26. Status: in force, enforced on GitHub.
 
@@ -15,11 +15,6 @@ A pull request is blocked unless:
   pass on `iac/` (`.github/workflows/ci.yml`),
 - every compose file in the repo passes `docker compose config` (same file),
 - gitleaks passes over the full history (`.github/workflows/secret-scan.yml`),
-- an AI reviewer finds no blocker on public exposure or lab safety
-  (sections 1 and 5 of `agents/review/review.md`, `.github/workflows/prime-review.yml`);
-  its other findings and `needs_owner` are reported for the owner and do not
-  fail the check (changed 2026-10-26: the reviewer kept blocking on wording
-  and on owner-only edits the owner approves anyway),
 - the summary and resource actions of a `tofu plan` from the one checkout that
   applies (see `iac/README.md`) are pasted into the pull request, and one review
   approves it. The full plan stays out, because this repo is public (proposed
@@ -28,7 +23,7 @@ A pull request is blocked unless:
 ## Addendum 2026-11-02: the Prime reviewer runs the `ai review` check
 
 The owner replaced the single-call reviewer (`review.yml`, which sent the
-diff to a model once) with the Prime reviewer (`agents/review/prime-reviewer.md`): an
+diff to a model once) with the Prime reviewer (prime-reviewer.md, since removed): an
 agent that reads the repo around the diff, pushes mechanical fixes and posts
 suggestions. The check keeps its name, so the ruleset is unchanged. It runs
 only on the owner's pull requests: on anyone else's, including an agent's own
@@ -46,7 +41,7 @@ dropping the approval requirement, so that the bypass now marks an exception:
 `needs_owner` or a failed run. The approval is only as strong as the `ai review`
 check, and the owner's merge remains the real review. Last-push approval was
 turned off because the App may push the last commit. How it works, and what is
-untested: `agents/review/prime-reviewer.md`.
+untested: prime-reviewer.md, since removed.
 
 ## Addendum 2026-12-05: an Actions policy lets the review start, for the owner only
 
@@ -58,7 +53,7 @@ both runs ended in `startup_failure` with no job, and the run page said
 (pull_request_target)" (Settings → Actions → Policies) now allows it, read
 back through `GET /repos/{owner}/{repo}/actions/policies` on 2026-12-05:
 
-- it covers only `.github/workflows/prime-review.yml`;
+- it covers only the workflow prime-review.yml, since removed;
 - it allows the events `pull_request_target`, `issue_comment` and
   `pull_request_review_comment`;
 - only the owner and the Prime reviewer's App may trigger it. The App has to be
@@ -75,6 +70,23 @@ listed both as the bot account and as the App, because the API documentation
 does not say which one matches), and that another account's pull request is
 blocked. The owner's own run passed on 2026-12-05.
 
+## Addendum 2026-12-31: Warren reviews, and its verdict is advice
+
+The Prime reviewer stopped when its model subscription ended, and the owner replaced it
+with two reviewers in Warren (`agents/review/pull-request-reviewers.md`). This replaces the
+addenda of 2026-11-02, 2026-11-06 and 2026-12-05:
+
+- `ai review` is no longer a required check. The other three still are.
+- The Warren statuses are not required: `claude` reviews once, so a later commit has none
+  from it, and both are on trial.
+- Neither reviewer approves, so the owner merges through the admin bypass, as before
+  2026-11-06. The owner decides after the trial whether a clean review may approve.
+
+Until then the list under "Why" also had: an AI reviewer finds no blocker on public exposure
+or lab safety (sections 1 and 5 of `agents/review/review.md`); its other findings and
+`needs_owner` did not fail the check (changed 2026-10-26: the reviewer kept blocking on wording
+and on owner-only edits the owner approves anyway).
+
 ## Cost / what this rules out
 
 - The AI review costs a model call per push to a pull request, and it is
@@ -87,11 +99,9 @@ blocked. The owner's own run passed on 2026-12-05.
   pushes, force-pushes or deletion of `main`; a pull request with one approval
   (re-approval after any new push, no last-push approval since 2026-11-06); and
   the checks `opentofu (fmt, validate,
-  tflint)`, `compose config`, `gitleaks (full history)` and `ai review` must
-  pass.
+  tflint)`, `compose config` and `gitleaks (full history)` must pass.
 - GitHub does not let anyone approve their own pull request, so the owner's
-  own changes merge on the Prime reviewer's approval (addendum above), or through
-  the admin bypass when it did not approve. The bypass only works through a pull
+  own changes merge through the admin bypass. The bypass only works through a pull
   request — the checks still run and show, but the owner can choose to merge
   past a red one. An agent with its own GitHub account has no bypass: its
   change needs the owner's approval and every check green.

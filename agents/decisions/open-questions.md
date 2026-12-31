@@ -166,6 +166,9 @@ owner file, and is deleted from this list.
   shared rules public in `agents/review/review.md` and `AGENTS.md`. `AGENTS.md` says
   the setup lives in this repo so every harness gets it; is a private repo for
   one agent's setup within that rule?
+  - Follow-up, 2026-12-31: that reviewer is retired. The new ones read their rules from this
+    repo; their guidance text and models are set in Warren, outside it
+    (`agents/review/pull-request-reviewers.md`). Whether that is within the rule is still open.
 
 ## Prime reviewer B2 runtime storage (2026-11-03)
 
@@ -191,6 +194,10 @@ owner file, and is deleted from this list.
   refresh, and PR 31 was the first B2 run
   (`agents/journal/2026-11-03-prime-reviewer-b2-migration.md`). Left for the owner
   to close.
+
+- Follow-up, 2026-12-31: the hosted reviewer that used this bucket is retired
+  (`agents/journal/2026-12-31-install-warren.md`). The bucket, its key and the Actions secrets
+  still exist. Keep the old traces, or delete them? For the owner.
 
 ## Home VMs (recon 2026-11-14)
 
@@ -302,6 +309,7 @@ these parts are open:
 - `agents/decisions/backup-tiers.md` keeps "3 daily, 1 weekly, 1 monthly" on B2, which
   pgBackRest cannot express; the owner chose one full backup for now
   (`agents/plans/shared-postgres.md`, "Backups"). Which wording should the decision keep?
+  - Follow-up, 2026-12-31: two full backups for now, the owner's choice (same section).
 - For later, not now (agent's notes, owner has not decided): `pg_vault_tde` encrypts table values
   with keys from OpenBao, and OpenBao's Postgres secrets engine can issue short-lived logins per app.
   Neither is set up. Pigsty's page lists the extension's limits (`pigsty.io/ext/e/pg_vault_tde`).

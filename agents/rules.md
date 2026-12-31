@@ -85,8 +85,8 @@ another pull request only for an unrelated theme, or when one would be too big
 to review (a large scripted move). Avoid stacks; if one cannot be avoided, keep
 it to two or three. Why: the 2026-11-19 clean-up used 19 pull requests where
 about five would have done; each cost a review run and a merge, the stack
-needed the admin bypass, and many reviews at once made the reviewer fail
-without a verdict (`agents/review/prime-reviewer.md`).
+needed the admin bypass, and many reviews at once made the reviewer of
+that time fail without a verdict.
 
 ## Before you open a pull request
 

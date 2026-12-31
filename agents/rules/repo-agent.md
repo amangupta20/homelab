@@ -66,7 +66,7 @@ lessons (should fall toward none) and the length of the lessons file (under
 20 lines; merge or drop rules over that). When a batch finds nothing, the
 teacher reviews less often: every 5 tasks, then 10, then only after a failure.
 
-## Later
+## The reviewers
 
-A reviewer for every pull request that runs on agent-1, as one of these
-harnesses, instead of the hosted reviewer (`agents/review/prime-reviewer.md`).
+The pull request reviewers (`agents/review/pull-request-reviewers.md`) are to learn the
+same way, with lessons of their own, kept apart from the workers'. Not built yet.

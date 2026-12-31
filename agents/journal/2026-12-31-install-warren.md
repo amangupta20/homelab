@@ -7,7 +7,7 @@
 
 - **Why now:** the Prime reviewer's last ten finished runs on pull requests failed. The latest one because its OpenCode Go
   subscription had ended (run log, 2026-12-29).
-- **Installed:** Warren (private test version rc37), Node.js 26.15.1, Claude Code and Prime Agent 0.10.5, plus the packages
+- **Installed:** Warren (private test version rc37, updated to rc38 the same evening), Node.js 26.15.1, Claude Code and Prime Agent 0.10.5, plus the packages
   `bubblewrap` and `libatomic1`. `apt-get` upgraded nothing.
 - **Kept apart from Postgres:** its own user, the slice `warren.slice` and a 20 GB volume (`lab/systems/warren.md`, "Rules").
 - **Two review automations** for this repository, `prime` and `claude`.
@@ -23,7 +23,7 @@
 
 A full pgBackRest backup before the first change (12:57 IST, reported `ok`, not restored). The cluster kept one full backup, so
 this one expired the older full and incremental backups, and pgBackRest can no longer restore to a point before it. Their files
-are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`); recovering them is untested. It keeps two full ones for now.
+are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`); recovering them is untested. It keeps two for now: set by hand in the live `pgbackrest.conf`, no playbook run.
 
 ## How it was verified
 

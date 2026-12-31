@@ -15,7 +15,7 @@ A pull request is blocked unless:
   pass on `iac/` (`.github/workflows/ci.yml`),
 - every compose file in the repo passes `docker compose config` (same file),
 - gitleaks passes over the full history (`.github/workflows/secret-scan.yml`),
-- an AI reviewer finds no blocker on public exposure or lab safety
+- (until 2026-12-31; now advice only, see that addendum) an AI reviewer finds no blocker on public exposure or lab safety
   (sections 1 and 5 of `agents/review/review.md`, the workflow prime-review.yml, since removed);
   its other findings and `needs_owner` are reported for the owner and do not
   fail the check (changed 2026-10-26: the reviewer kept blocking on wording

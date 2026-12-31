@@ -23,7 +23,7 @@
 
 A full pgBackRest backup before the first change (12:57 IST, reported `ok`, not restored). The cluster keeps one full backup, so
 this one expired the older full and incremental backups, and pgBackRest can no longer restore to a point before it. Their files
-are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`, "B2 for pgBackRest"); recovering from hidden files was not tested.
+are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`); recovering them is untested. It keeps two full ones for now.
 
 ## How it was verified
 
@@ -35,6 +35,6 @@ are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`, "B2 for pgB
 ## Still open
 
 - A backup of `/etc/warren`, a restore test of it, and one of the new Postgres backup.
-- Monitors, a Homepage entry, and whether to keep two full Postgres backups.
+- Monitors and a Homepage entry.
 - When a Warren status becomes a required check, and whether a clean review approves a pull request.
 - What the hosted reviewer left on GitHub: its Actions secrets, its Actions policy and its two repositories.

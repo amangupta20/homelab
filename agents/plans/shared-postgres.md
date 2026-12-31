@@ -292,6 +292,10 @@ Follows `agents/decisions/backup-tiers.md` (proposed).
   restore point is only 0 to 7 days back. This does not match the "3 daily, 1 weekly,
   1 monthly" in `agents/decisions/backup-tiers.md`, which pgBackRest cannot express. Garage
   keeps 3. Size against B2's 10 GB free tier is not measured.
+  **Temporary, 2026-12-31 (owner): two.** With one, any extra full backup expires all older restore points
+  at once, as happened that day (`agents/journal/2026-12-31-install-warren.md`). Two keeps 7 to 14 days on the
+  weekly schedule. Look at it again when Garage becomes the second repository. The bucket held 101 MB before
+  the change (`rclone size`, hidden files not counted).
 - **Point-in-time restore:** a base backup plus the WAL (write-ahead log, the
   record of every change) archived after it lets you restore to any second
   in between, or to a named point (`SELECT pg_create_restore_point('before-x');`).

@@ -198,6 +198,8 @@ owner file, and is deleted from this list.
 - Follow-up, 2026-12-31: the hosted reviewer that used this bucket is retired
   (`agents/journal/2026-12-31-install-warren.md`). The bucket, its key and the Actions secrets
   still exist. Keep the old traces, or delete them? For the owner.
+  - Follow-up, 2026-12-31: the Actions secrets are gone and both repositories are archived. The bucket stays until
+    the owner decides: Langfuse's importer reads it, and Langfuse's traces can only be rebuilt from it.
 
 ## Home VMs (recon 2026-11-14)
 

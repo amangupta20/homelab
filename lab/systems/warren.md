@@ -59,4 +59,19 @@ review this repository's pull requests.
 ## Backups
 
 What is backed up and what is not: `lab/systems/backups.md`. The settings in
-`/etc/warren` matter most: without them the stored secrets cannot be read.
+`/etc/warren` matter most: without them the stored secrets cannot be read. They are saved
+in OpenBao by hand, so **save them again after every change or update**, from agent-1:
+
+```bash
+ssh <pigsty-1> "sudo sh -c 'cd / && tar cz etc/warren etc/systemd/system/warren.slice \
+  etc/systemd/system/warren-lan.s* etc/systemd/system/warren-*.service.d \
+  etc/apparmor.d/warren-bwrap | base64 -w0'" | bao kv put kv/homelab/warren-config archive=-
+# to read it back:
+bao kv get -field=archive kv/homelab/warren-config | base64 -d | tar xz -C <empty folder>
+```
+
+## Monitoring
+
+Uptime Kuma and Kener wait for a heartbeat. A user timer on agent-1, `warren-heartbeat`, opens
+the console through the home proxy every minute and sends it only if that works. So "down"
+can also mean that agent-1 or the home connection is down.

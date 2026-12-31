@@ -21,7 +21,8 @@ renaming anything else.
 
 ## Commands
 
-In a comment by the owner. From Warren's own guide; **UNTESTED** here. Without a name, `review`, `ask` and `stop` go to both.
+In a comment by the owner. From Warren's own guide. `/warren review prime <text>` was run on pull request 195; the others are
+**UNTESTED** here. Without a name, `review`, `ask` and `stop` go to both.
 
 | Comment | What it does |
 |---|---|

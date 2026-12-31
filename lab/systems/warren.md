@@ -15,7 +15,8 @@ review this repository's pull requests.
 ## How it works
 
 - **Where:** `pigsty-1`, next to the shared Postgres. It is a private test
-  version, installed from its own archive and not from a public release.
+  version, installed by hand from its own archive: it is not in code, so a rebuild
+  of `pigsty-1` does not bring it back.
 - **Reviewers:** two, independent; neither sees the other's review.
 
   | Name | Agent | Reviews by itself |
@@ -23,18 +24,22 @@ review this repository's pull requests.
   | `prime` | Prime Agent, DeepSeek V4.1 Flash through Vercel AI Gateway | when a pull request opens, and after every push |
   | `claude` | Claude Code, Sonnet, the owner's own Claude sign-in | once, when a pull request opens |
 
-- **Commands,** in a pull request comment by the owner: `/warren review`
-  (both), `/warren review prime`, `/warren ask claude <question>`,
-  `/warren fix prime <what>`, `/warren learn <what>`, `/warren stop`.
+- **Commands** in a pull request comment, such as `/warren review prime`:
+  `agents/review/pull-request-reviewers.md`.
 - **Rules:** both judge by `agents/review/review.md`, `agents/rules.md`,
   `agents/rules/docs-layout.md` and `agents/rules/agent-access.md`, read as they
   are before the pull request, so a change cannot rewrite the rules it is judged by.
 - **Result:** comments, and one commit status each (`warren review / prime`,
-  `warren review / claude`). Neither is required for a merge. The required check
-  is still `ai review` (`agents/rules/pull-request-gate.md`).
-- **GitHub access:** the Prime reviewer's GitHub App. Warren asks GitHub once a
+  `warren review / claude`). Neither is required for a merge
+  (`agents/rules/pull-request-gate.md`).
+- **GitHub access:** the lab's reviewer GitHub App. Warren asks GitHub once a
   minute; there is no webhook.
-- **Console:** only on the server itself, reached through an SSH tunnel.
+- **Console:** `warren.home.<zone>`, through the home reverse proxy
+  (`apps/homeserver/traefik/routes/warren.yml.j2`), so from the LAN and the tailnet
+  only. Sign-in through Authentik (OIDC), members of `homelab-admins` only. The proxy
+  reaches it over the tailnet, through a systemd socket (`warren-lan.socket`) that
+  answers the home router and nobody else. With the home connection down the page
+  is unreachable, but reviews go on.
 
 ## Rules
 
@@ -52,6 +57,5 @@ review this repository's pull requests.
 
 ## Backups
 
-The workspaces and review records are in an S3 bucket at OVHcloud, outside the
-server. The settings in `/etc/warren` are not backed up yet, and without them the
-stored secrets cannot be read. No restore was tested.
+What is backed up and what is not: `lab/systems/backups.md`. The settings in
+`/etc/warren` matter most: without them the stored secrets cannot be read.

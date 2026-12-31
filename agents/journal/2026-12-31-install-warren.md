@@ -11,25 +11,30 @@
   `bubblewrap` and `libatomic1`. `apt-get` upgraded nothing.
 - **Kept apart from Postgres:** its own user, the slice `warren.slice` and a 20 GB volume (`lab/systems/warren.md`, "Rules").
 - **Two review automations** for this repository, `prime` and `claude`.
-- **GitHub App:** the owner gave it write access to commit statuses and read access to checks and actions.
+- **GitHub App:** the owner gave it write access to commit statuses and read access to checks and actions, and renamed it: it
+  posts for both reviewers now.
+- **Web address:** a route on the home reverse proxy, a socket on `pigsty-1` that only the home router can reach, and an
+  Authentik application for `homelab-admins`. Authentik reports every e-mail address as unverified and Warren refuses those,
+  so this application has a mapping of its own that vouches for them.
+- **The hosted reviewer is retired:** its workflow is removed, and `ai review` is no longer a required check on `main`
+  (GitHub ruleset "protect main"). The other three checks and the one approval stay required.
 
 ## Snapshot / backup taken
 
 A full pgBackRest backup before the first change (12:57 IST, reported `ok`, not restored). The cluster keeps one full backup, so
-this one removed the older full and incremental backups: Postgres cannot be restored to a point before it.
+this one expired the older full and incremental backups, and pgBackRest can no longer restore to a point before it. Their files
+are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`, "B2 for pgBackRest"); recovering from hidden files was not tested.
 
 ## How it was verified
 
 - **Bucket:** writes with a condition were refused as they should be, 6 of 6 tries. Warren needs that to keep its data safe.
-- **Limits:** three busy loops got 100% of one core together; a process that kept taking memory was stopped at 4 GB; a 25 GB file
-  did not fit. Forty small Postgres queries took 0.2 ms at the median before and during the CPU and memory tests, and
-  Postgres did not restart.
+- **Limits:** three busy loops got one core together, a memory hog was stopped at 4 GB, a 25 GB file did not fit. Small Postgres
+  queries took 0.2 ms at the median before and during, and Postgres did not restart.
 - **Warren:** `warren doctor --root / --bucket` printed no `fail`. It listens on the loopback address only (`ss`).
-- **Models:** both answered a one-word question from the server.
 
 ## Still open
 
-- A backup of `/etc/warren`, and a restore test.
-- Monitors for Warren and its Homepage entry.
-- Whether to keep two full Postgres backups instead of one.
-- When a Warren status replaces `ai review` as the required check.
+- A backup of `/etc/warren`, a restore test of it, and one of the new Postgres backup.
+- Monitors, a Homepage entry, and whether to keep two full Postgres backups.
+- When a Warren status becomes a required check, and whether a clean review approves a pull request.
+- What the hosted reviewer left on GitHub: its Actions secrets, its Actions policy and its two repositories.

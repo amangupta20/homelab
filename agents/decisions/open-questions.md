@@ -192,6 +192,10 @@ owner file, and is deleted from this list.
   (`agents/journal/2026-11-03-prime-reviewer-b2-migration.md`). Left for the owner
   to close.
 
+- Follow-up, 2026-12-31: the hosted reviewer that used this bucket is retired
+  (`agents/journal/2026-12-31-install-warren.md`). The bucket, its key and the Actions secrets
+  still exist. Keep the old traces, or delete them? For the owner.
+
 ## Home VMs (recon 2026-11-14)
 
 - The docs disagree with the live lab about the "Docker + proxy host". `lab/inventory/hosts.md`,

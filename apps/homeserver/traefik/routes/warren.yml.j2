@@ -1,0 +1,14 @@
+# pigsty-1: Warren, the AI agents that review pull requests (lab/systems/warren.md). No forward-auth: Warren
+# signs in through Authentik itself (OIDC, application `warren`, members of `homelab-admins`). Reached over the
+# tailnet, through the home router. Rendered by ansible/proxy.yml with the zone from OpenBao.
+http:
+  routers:
+    warren:
+      rule: "Host(`warren.home.{{ lab_zone }}`)"
+      entryPoints: [websecure]
+      service: warren
+  services:
+    warren:
+      loadBalancer:
+        servers:
+          - url: "http://{{ lookup('pipe', 'getent hosts pigsty-1').split()[0] }}:19974"

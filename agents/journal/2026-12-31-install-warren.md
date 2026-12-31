@@ -21,7 +21,7 @@
 
 ## Snapshot / backup taken
 
-A full pgBackRest backup before the first change (12:57 IST, reported `ok`, not restored). The cluster kept one full backup, so
+A full pgBackRest backup before the first change (12:57 IST, reported `ok`; restored only after the install, in full: `2026-12-31-restore-test-pigsty-b2.md`). The cluster kept one full backup, so
 this one expired the older full and incremental backups, and pgBackRest can no longer restore to a point before it. Their files
 are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`); recovering them is untested. It keeps two for now: set by hand in the live `pgbackrest.conf`, no playbook run.
 
@@ -34,7 +34,7 @@ are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`); recovering
 
 ## Still open
 
-- A backup of `/etc/warren`, a restore test of it, and one of the new Postgres backup.
+- A backup of `/etc/warren`, and a restore test of it.
 - Monitors and a Homepage entry.
 - When a Warren status becomes a required check, and whether a clean review approves a pull request.
 - What the hosted reviewer left on GitHub: its Actions secrets, its Actions policy and its two repositories.

@@ -27,7 +27,8 @@ review this repository's pull requests.
 - **Commands** in a pull request comment, such as `/warren review prime`:
   `agents/review/pull-request-reviewers.md`.
 - **Rules:** both judge by `agents/review/review.md`, `agents/rules.md`,
-  `agents/rules/docs-layout.md` and `agents/rules/agent-access.md`, read as they
+  `agents/rules/docs-layout.md`, `agents/rules/agent-access.md`, `AGENTS.md` and
+  `CLAUDE.md` (the list in Warren's own run records), read as they
   are before the pull request, so a change cannot rewrite the rules it is judged by.
 - **Result:** comments, and one commit status each (`warren review / prime`,
   `warren review / claude`). Neither is required for a merge

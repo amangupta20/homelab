@@ -166,6 +166,9 @@ owner file, and is deleted from this list.
   shared rules public in `agents/review/review.md` and `AGENTS.md`. `AGENTS.md` says
   the setup lives in this repo so every harness gets it; is a private repo for
   one agent's setup within that rule?
+  - Follow-up, 2026-12-31: that reviewer is retired. The new ones read their rules from this
+    repo; their guidance text and models are set in Warren, outside it
+    (`agents/review/pull-request-reviewers.md`). Whether that is within the rule is still open.
 
 ## Prime reviewer B2 runtime storage (2026-11-03)
 

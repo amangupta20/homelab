@@ -275,7 +275,7 @@ attempting to merge the base branch; GitHub still reported conflicts
 (`gh pr view 73 --json mergeable,mergeStateStatus`, 2026-11-14).
 
 Inspection of `prime-reviewer-action` at the revision pinned by
-the workflow prime-review.yml, since removed on 2026-11-14 showed that `checkout_pr`
+the workflow prime-review.yml (since removed), on 2026-11-14, showed that `checkout_pr`
 already fetches the base branch. `prepare_jail` then clones the PR checkout
 into the agent's isolated working directory without explicitly preserving
 that base reference. `$BASE` is the common ancestor, not the latest base tip.

@@ -307,9 +307,9 @@ these parts are open:
   first (`agents/plans/shared-postgres.md`, "Backups"). Which numbering wins, and how a
   second repository gets added, is untested.
 - `agents/decisions/backup-tiers.md` keeps "3 daily, 1 weekly, 1 monthly" on B2, which
-  pgBackRest cannot express; the owner chose one full backup for now,
-  and two since 2026-12-31, temporarily
+  pgBackRest cannot express; the owner chose one full backup for now
   (`agents/plans/shared-postgres.md`, "Backups"). Which wording should the decision keep?
+  - Follow-up, 2026-12-31: two full backups for now, the owner's choice (same section).
 - For later, not now (agent's notes, owner has not decided): `pg_vault_tde` encrypts table values
   with keys from OpenBao, and OpenBao's Postgres secrets engine can issue short-lived logins per app.
   Neither is set up. Pigsty's page lists the extension's limits (`pigsty.io/ext/e/pg_vault_tde`).

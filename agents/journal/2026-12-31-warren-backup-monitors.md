@@ -11,6 +11,7 @@
   what they would need for a direct check, so a systemd user timer on agent-1 (`warren-heartbeat`) opens the page through the
   home proxy every minute and reports to both. If agent-1 is down, Warren shows as down too.
 - **Homepage** has a Warren entry.
+- **Update:** Warren went from rc38 to rc39 the same night, and its settings were saved again afterwards.
 - **Hosted reviewer:** 15 open lesson pull requests closed, its Actions secrets and variable removed from this repository,
   `prime-reviewer` and `prime-reviewer-action` archived (read-only, not deleted).
 

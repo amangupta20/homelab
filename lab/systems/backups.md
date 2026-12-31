@@ -116,8 +116,9 @@ plan: `agents/plans/offsite-backups.md`). OpenBao has both tiers in place.
 
 ## Still to test
 
-- [ ] Warren on `pigsty-1`: its workspaces and review records are in an S3 bucket at OVHcloud, no restore tested.
-  Its settings and keys (`/etc/warren`) are not backed up yet (`lab/systems/warren.md`).
+- [ ] Warren on `pigsty-1`: its workspaces and review records are in an S3 bucket at OVHcloud, with no second copy and
+  no restore tested. Its settings are in OpenBao and read back identical, but no Warren was started from them
+  (`agents/journal/2026-12-31-warren-backup-monitors.md`).
 - [ ] TrueNAS: wipe-and-reimport from backup (clean-import test)
 - [ ] Nextcloud: full recovery from Borg backup
 - [ ] XO config + pool metadata: no restore on record

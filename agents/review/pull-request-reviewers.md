@@ -18,7 +18,7 @@ renaming anything else.
 - A push while a review runs interrupts it: the reviewer goes on with the newer commit and
   posts one review.
 - A status "not reviewed" means the reviewer opened no file, so nobody has checked that commit.
-  From Warren's own notes for rc39; not seen here yet.
+  This and the interruption are from Warren's own notes for rc39; neither was seen here yet.
 - Neither pushes, approves or merges by itself.
 - A pull request somebody else opened is left alone until the owner comments
   `/warren review`.

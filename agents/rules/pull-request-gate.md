@@ -1,4 +1,4 @@
-# A change merges only after static checks, a secret scan, an AI review, and a pasted plan
+# A change merges only after static checks, a secret scan and a pasted plan; AI reviews advise
 
 Decided: 2026-10-26. Status: in force, enforced on GitHub.
 
@@ -15,11 +15,6 @@ A pull request is blocked unless:
   pass on `iac/` (`.github/workflows/ci.yml`),
 - every compose file in the repo passes `docker compose config` (same file),
 - gitleaks passes over the full history (`.github/workflows/secret-scan.yml`),
-- (until 2026-12-31; now advice only, see that addendum) an AI reviewer finds no blocker on public exposure or lab safety
-  (sections 1 and 5 of `agents/review/review.md`, the workflow prime-review.yml, since removed);
-  its other findings and `needs_owner` are reported for the owner and do not
-  fail the check (changed 2026-10-26: the reviewer kept blocking on wording
-  and on owner-only edits the owner approves anyway),
 - the summary and resource actions of a `tofu plan` from the one checkout that
   applies (see `iac/README.md`) are pasted into the pull request, and one review
   approves it. The full plan stays out, because this repo is public (proposed
@@ -86,6 +81,11 @@ addenda of 2026-11-02, 2026-11-06 and 2026-12-05:
   from it, and both are on trial.
 - Neither reviewer approves, so the owner merges through the admin bypass, as before
   2026-11-06. The owner decides after the trial whether a clean review may approve.
+
+Until then the list under "Why" also had: an AI reviewer finds no blocker on public exposure
+or lab safety (sections 1 and 5 of `agents/review/review.md`); its other findings and
+`needs_owner` did not fail the check (changed 2026-10-26: the reviewer kept blocking on wording
+and on owner-only edits the owner approves anyway).
 
 ## Cost / what this rules out
 

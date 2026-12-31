@@ -16,11 +16,12 @@ so home backup jobs can check in.
 Daily Dokploy volume backup (`55 0 * * *` UTC, `turnOff: true`, 14 retained) to Garage (`dockploy` bucket); restore tested
 (`lab/systems/backups.md`).
 
-**Monitors (12 active, `agents/journal/2026-12-10-uptime-kuma-monitors.md`):**
+**Monitors (14 active, `agents/journal/2026-12-10-uptime-kuma-monitors.md`):**
 - **Critical (ntfy + Resend email, after 10 minutes down):** `Authentik`, `OpenBao`, `ntfy`, `pg-proxy` (TCP `pg-proxy:5432`;
   Postgres itself is watched by Pigsty's alerts), and `Home (proxy-1 egress)` (TCP `10.22.33.138:8888`).
 - **Standard (ntfy only, 60 s, after 5 minutes down):** `Technitium DNS (VPS)`, `Dokploy`, `Hermes WebUI`, `Sablier` (`http://sablier:10000/health`), and `Kener` (`http://kener:3000/healthcheck`).
 - **Sablier-managed (ntfy only, 12 h interval, 150 s timeout):** `Blinko`, `Langfuse` (`/api/public/health`) and `Sure` (`/up`), each in its own slot (07:22/19:22, 08:22/20:22 and 09:22/21:22 UTC); a restart of Uptime Kuma moves them (`apps/vps/sablier/NOTES.md`, "Scheduled wakes").
+- **Heartbeat (ntfy only):** `Warren`, reported every minute by a timer on agent-1 (`lab/systems/warren.md`, "Monitoring"); 120 s without a report, then 5 retries a minute apart. An alert was not provoked.
 - **Not monitored:** `CloudBeaver` (tailnet-only `ipallowlist` returns `403` to `dokploy-network` before Sablier can wake them).
 
 **Secrets:** `kv/dokploy/uptime-kuma` in OpenBao (`lab/systems/openbao.md`, `.env.example`).

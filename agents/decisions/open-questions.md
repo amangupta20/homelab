@@ -454,3 +454,9 @@ Page: `lab/systems/router.md`. Agent's notes, 2026-11-13, for the owner to close
   on 11-20 between 14:00 and 21:00 IST, 8 on 11-21, 1 on 11-22. The owner
   (2026-11-23) says the adapter was changed to an 18 W phone charger and the
   cable may be the cause; not yet checked. The page is left as it was.
+
+## Kener: does Sure have an alert? (2026-12-31)
+
+- `apps/vps/kener/README.md` says `sure` alerts to ntfy after 1 failure. Kener's own table of alerts and monitors
+  (`monitor_alerts_config_monitors`, read with `psql`) lists only `blinko` and `langfuse` there. Not changed; attaching it
+  is done in Kener's web page.

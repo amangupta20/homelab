@@ -63,9 +63,13 @@ What is backed up and what is not: `lab/systems/backups.md`. The settings in
 in OpenBao by hand, so **save them again after every change or update**, from agent-1:
 
 ```bash
-ssh <pigsty-1> "sudo sh -c 'cd / && tar cz etc/warren etc/systemd/system/warren.slice \
+f=$(mktemp)   # the archive is saved only if every step before it worked
+ssh <pigsty-1> "sudo bash -o pipefail -c 'cd / && tar cz etc/warren etc/systemd/system/warren.slice \
   etc/systemd/system/warren-lan.s* etc/systemd/system/warren-*.service.d \
-  etc/apparmor.d/warren-bwrap | base64 -w0'" | bao kv put kv/homelab/warren-config archive=-
+  etc/apparmor.d/warren-bwrap | base64 -w0'" > "$f" &&
+  base64 -d "$f" | tar tz | grep -q '^etc/warren/warren.env$' &&
+  bao kv put kv/homelab/warren-config archive=@"$f"
+shred -u "$f"
 # to read it back:
 bao kv get -field=archive kv/homelab/warren-config | base64 -d | tar xz -C <empty folder>
 ```

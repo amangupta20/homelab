@@ -21,7 +21,7 @@
 
 ## Snapshot / backup taken
 
-A full pgBackRest backup before the first change (12:57 IST, reported `ok`, not restored). The cluster keeps one full backup, so
+A full pgBackRest backup before the first change (12:57 IST, reported `ok`, not restored). The cluster kept one full backup, so
 this one expired the older full and incremental backups, and pgBackRest can no longer restore to a point before it. Their files
 are only hidden in B2 for 7 days (`agents/plans/shared-postgres.md`); recovering them is untested. It keeps two full ones for now.
 

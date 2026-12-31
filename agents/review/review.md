@@ -1,13 +1,11 @@
 # Review checklist
 
 What a reviewer checks before a change reaches `main`. Written for an AI
-reviewer (a subagent in whatever harness made the change, or the Prime
-reviewer in CI), and readable by a person doing the same review by hand.
+reviewer (a subagent in whatever harness made the change, or a pull request
+reviewer), and readable by a person doing the same review by hand.
 
 The reviewer reads the full diff, `AGENTS.md`, `agents/rules.md`, and the README of every folder
-the diff touches. A subagent or a person reports and does not fix; the Prime
-reviewer may also push mechanical fixes, under the limits in
-`agents/review/prime-reviewer.md`.
+the diff touches. A reviewer reports and does not fix.
 
 ## Default review sequence
 
@@ -48,16 +46,10 @@ sections 5 or 1. This sequence does not introduce new gate categories.
 - **Before a pull request:** the agent that made the change runs a separate
   reviewer subagent with this file (`agents/rules.md`, "Before you open a pull
   request"). Fast feedback, not enforced.
-- **On every pull request:** the Prime reviewer
-  (`.github/workflows/prime-review.yml`, `agents/review/prime-reviewer.md`) reviews
-  the owner's pull requests against this file and runs the `ai review`
-  check, which is required on `main`. It fails on a blocker under sections 1
-  and 5 and on any pull request the owner did not open. The workflow, its
-  action reference and this checklist always come from `main`, never from the
-  pull request. Execution code comes from the public action at that reference.
-  A change here takes effect only after it merges, and
-  the pull request that makes it is reviewed by the old version. A clean
-  review also approves the commit (`agents/review/prime-reviewer.md`).
+- **On every pull request the owner opens:** the reviewers in Warren
+  (`agents/review/pull-request-reviewers.md`). They read this checklist as it is before
+  the pull request, so a change here counts from the next pull request on. Their verdict is
+  a commit status that is not required for a merge.
 
 ## 1. Nothing that should not be public
 
@@ -133,7 +125,7 @@ the verdict is `needs_owner`, however good the edit is:
 ## Blockers and warnings
 
 Report a finding only if at least one of these holds (owner, 2026-11-02;
-moved here from the Prime reviewer's private playbook on 2026-11-03):
+moved here from the earlier reviewer's private playbook on 2026-11-03):
 
 - it is a blocker under the list below;
 - changed code or instructions have a concrete correctness or usability
@@ -150,9 +142,8 @@ source on a harmless claim, duplicated wording that does not disagree,
 template headings and commit shape. Borderline means leave it out; an empty
 list is a good result. Then sort each finding:
 
-- **Blocker** — the change should not merge as is. Only blockers under
-  sections 1 and 5 fail the CI check; the others are listed for the owner,
-  who decides every merge:
+- **Blocker** — the change should not merge as is. All are listed for the owner, who
+  decides every merge:
   - anything under section 1 (should not be public);
   - anything under section 5 (unsafe for the lab);
   - a fact that is invented, or a false claim about the live lab that
@@ -162,9 +153,8 @@ list is a good result. Then sort each finding:
     that disagrees with itself inside the change (a tense, a stale line, a
     "now" that should be "will"): those are warnings.
 - **Needs owner** — section 4: the change is fine to review but the owner has
-  to decide on it. Reported as the `needs_owner` verdict, listed as a blocker;
-  it does not fail the check, but the Prime reviewer does not approve, so the
-  owner has to merge it deliberately through the bypass.
+  to decide on it. Reported as the `needs_owner` verdict. A reviewer whose
+  output has no such verdict reports it as a warning titled "Needs owner: …".
 - **Warning** — reported, does not block: every other finding that meets
   the bar above, such as a stale copy left elsewhere, wording that disagrees
   with itself in a way that would mislead, or a broken link, path or property
